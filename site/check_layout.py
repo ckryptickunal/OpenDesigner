@@ -402,6 +402,8 @@ MEASURE = r"""(cfg) => {
 PREP = r"""async () => {
   document.querySelectorAll("img[loading=lazy]").forEach(i => { i.loading = "eager"; });
   await document.fonts.ready;
+  // the library shop fits its far cards in slices after load (site/static/library.js fitRest): measure once they are done
+  if (document.querySelector("article.item .lib-live")) for (let t = 0; t < 300 && !document.documentElement.hasAttribute("data-lib-fitted"); t++) await new Promise(ok => setTimeout(ok, 50));
   await Promise.race([Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(ok => { i.onload = i.onerror = ok; }))),
                       new Promise(ok => setTimeout(ok, 8000))]);
 }"""
