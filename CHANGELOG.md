@@ -7,6 +7,7 @@ All notable changes to OpenDesigner are recorded here. The format follows [Keep 
 ## [Unreleased]
 
 ### Fixed
+- **Every library card shows its whole component** (2026-11-29). On the component library page, cards far down the page were only sized once they scrolled near the screen, so a fast scroll could land on previews cut off at desktop width. Every card is now sized in short steps right after the page loads.
 - **The home page works better on phones** (2026-11-27). The install command shows in full, with a Copy button beside Send to my computer. A Menu button in the header reaches every link. The page no longer jumps while the review demo plays in Safari.
 - **Help is easy to find after installing** (2026-11-27). Under the install steps, a line points to Discussions and to reporting a problem. The test results on the home page use plainer words, and every Get started button goes to the install steps.
 - **The main skill fits again after a context reset** (2026-11-27). The new issue-offer instruction had pushed the opendesigner skill past the length that is re-attached after compaction. It now points to `improve.md` and the engine's own "Issue offer" line, which carry the steps.

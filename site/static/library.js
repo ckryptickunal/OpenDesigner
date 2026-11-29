@@ -169,7 +169,20 @@
     $$(".item-media .lib-live").forEach(function (l) { liveRo.observe(l); });
   }
   if (window.ResizeObserver) { var ro = new ResizeObserver(function () { $$(".aisle-prev .lib-fit").forEach(fitTile); fitDevice(); }); $$(".aisle-prev, .part-stage").forEach(function (el) { ro.observe(el); }); }
-  window.addEventListener("load", fitAll);
+  // the cards still far from the screen are fitted after load in short slices (about 40 ms each, then the page gets the
+  // main thread back), so no card waits on the observer: a fast fling, a jump to a far card, or a window taller than the
+  // page's first screens never shows one at the 1280 px starting width (site/check_layout.py reported every card past the
+  // first 16000 px "never fitted", 2026-11-29). Idle callbacks alone were starved by the parts' own animations.
+  var idle = window.requestIdleCallback || function (cb) { return setTimeout(cb, 16); };
+  var fitRest = function () {
+    var rest = $$(".item").filter(function (it) { return near.indexOf(it) < 0; }), t0 = performance.now(), i = 0;
+    for (; i < rest.length && (i === 0 || performance.now() - t0 < 40); i++) {
+      near.push(rest[i]); if (io) io.unobserve(rest[i]); fitItem(rest[i]);
+    }
+    if (rest.length > i) idle(fitRest, { timeout: 50 });
+    else document.documentElement.setAttribute("data-lib-fitted", "");  // site/check_layout.py waits for this
+  };
+  window.addEventListener("load", function () { fitAll(); idle(fitRest, { timeout: 50 }); });
 
   // a soft change of view: the old layout fades and blurs out fast, the new one fades in (Emil Kowalski: crossfade with a 2 px
   // blur so two states read as one; ease-out; exit faster than enter; under 300 ms)
