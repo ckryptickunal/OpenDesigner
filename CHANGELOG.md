@@ -28,6 +28,8 @@ All notable changes to OpenDesigner are recorded here. The format follows [Keep 
 
 ### Added
 
+- **FAQ: Style Dictionary and Tokens Studio** (2026-12-01). A short answer on how OpenDesigner fits with Style Dictionary and Tokens Studio, and two more questions in llms.txt: the DTCG format, and token tools compared.
+
 - **shadcn/ui export** (2026-11-26). `engine.py export --format shadcn` writes `build/shadcn/globals.css`, which points shadcn's variables (`--background`, `--primary`, `--ring`, sidebar, `--radius`) at your design system. Replace the blocks `shadcn init` wrote with one import, and shadcn components use your colours and radii in light and dark, with `data-theme` or `.dark`.
 
 - **Install with `npx skills add`** (2026-11-26). Codex, Cursor and other agents that read `.agents/skills/` can now install with one command, `npx skills add ckryptickunal/OpenDesigner`, as well as by copying the folders.

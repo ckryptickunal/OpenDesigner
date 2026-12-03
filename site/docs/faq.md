@@ -4,7 +4,7 @@ seo_title: OpenDesigner FAQ: AI design systems, tokens, teams, privacy
 description: Plain answers about OpenDesigner: what it is, which AI tools it works with, privacy, accessibility, how it compares, team governance, and how early it is.
 section: Reference
 order: 5
-updated: 2026-11-26
+updated: 2026-12-01
 ---
 
 ### What is OpenDesigner?
@@ -131,6 +131,10 @@ Figma Make builds apps and prototypes by chat, and a Make kit packages a design 
 ### How is it different from UI UX Pro Max?
 
 UI UX Pro Max is an open-source (MIT) design knowledge base for your AI: it recommends a style, color palette, fonts and page pattern for your kind of product, with guidelines for many tech stacks, and can save the result as a Markdown master file. OpenDesigner builds the system from your own answers into DTCG tokens and code exports, records why each value was chosen, and blocks the build when contrast or target sizes fail. Pick UI UX Pro Max for quick, broad style recommendations; pick OpenDesigner when you want tokens your code imports and decisions your team can review. See [How it works](/docs/how-it-works/).
+
+### How does it compare with Style Dictionary and Tokens Studio?
+
+They do different jobs, so you can use them together. Style Dictionary turns token files into code for each platform, and Tokens Studio manages tokens inside Figma. OpenDesigner decides the values with you, checks contrast and target sizes, and writes them as DTCG tokens. Every build also writes a `variables.json` for Tokens Studio, and Style Dictionary can read the DTCG files, though we haven't tested either tool yet. See [For engineers](/docs/engineers/).
 
 ### Does it replace designers?
 
