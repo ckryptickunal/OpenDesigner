@@ -549,3 +549,19 @@ Updated onto today's `main` by a session, as a fast-forward each time.
 - **Tested** on a merge into main: `test_smartui.py` (57 tests), `sync_skills.py`, `build_data.py`, `build_dist.py`, `library.py check` (129 components), `jev_nav.py check`, `changelog_check.py`, `check_links.py` and `design_evals.py` (180 of 180 required) passed. Renders looked at: place list 1440 light, event card in three layouts dark.
 - **Decision:** the coordinator merged it under the owner's standing authorisation to merge after verification.
 - **Open:** the 10 coat and café photographers are "not confirmed" in the photo ledger, because Unsplash blocks automated reading. Read the names off unsplash.com before the next release. Coat photo `photo-1565532070333-43edd7d75c90` was dropped: its hanger shows a brand logo.
+
+## Review: PRs 175, 176 and 177, the inventory, Taste Index fixes and release 0.3.2 (2026-12-14)
+
+| PR | What | Head | Result |
+|---|---|---|---|
+| #175 | `engine.py inventory`: a tree of every design value the code uses, as the first step for a built product | `62ce6727` | merged as `856678fb` |
+| #176 | Taste Index fixes: the ground, transparency, adding principles, what `use` carries, role sizes, error messages, routing | `7329aa40` | merged as `af3ef544` |
+| #177 | Release 0.3.2: version numbers, changelog, examples | release branch head | merged as `6e5b468b`, tagged `v0.3.2` |
+
+- **Who:** the coordinator session (#175, #177) and a helper agent it briefed (#176), after the owner asked for the code inventory and a Taste Index that is easy to call and correct.
+- **Security:** `scan_pr.py` gave 0 BLOCK on each; its REVIEW lines were tests that run `git init` in a temp folder and engine code paths already on main.
+- **Tested:** #175 on 2026-12-14: `test_inventory.py` (9), `test_engine.py` (290), `design_evals.py --check` (180 of 180 required), the sync, data and dist checks, and runs on Hullstack.io (519 values to 274) and `site/` (425 to 295), looked at in the browser at 1440 and 390 px. #176, merged with main: extract tests (49), `test_engine.py` (290) and the sync, data and dist checks, run again by the coordinator; the Linear specimen now renders dark with light text. #177: the same checks plus `build_examples.py --check` and `library.py check`.
+- **Decision:** merged under the owner's standing authorisation. The owner said yes to the release, the tag and the labels `repeated` and `from-engine` (created) in chat on 2026-12-14.
+- **CI:** the GitHub Actions check stayed pending on #176 and #177 (Actions is off on the account); the local runs above stand in for it.
+- **Open:** #176's two capture fixes (border alpha, button position) are proven on fixtures only, until a site is captured again. The 70% ground share, the 5% colourfulness cut and the inventory's 0.03 colour distance are estimates, marked inferred. The Colorfulness note in `synthesis/` still gives the old split.
+- **Deploy:** the deploys had failed since 2026-12-13 because the Playwright browsers were missing; reinstalled with the owner's yes. 856678f went live on opendesigner.dev at 15:02 IST.
