@@ -116,6 +116,10 @@ try:
 except ImportError:
     audit_py = None
 try:
+    import inventory as inventory_py  # scripts/inventory.py: the tree of every design value the code uses (the first look)
+except ImportError:
+    inventory_py = None
+try:
     import research as research_py  # scripts/research.py: user research, its checks and what it recommends; optional
 except ImportError:
     research_py = None
@@ -14054,6 +14058,13 @@ def _main(argv=None):
     p.add_argument("--open", action="store_true")
     p.add_argument("--json", action="store_true", help="print the page's data instead of writing it")
     p.add_argument("--out", default=None, help="where to write the page (default opendesigner/audit.html)")
+    p = sub.add_parser("inventory", parents=[common], help="inventory.html: a tree of every colour, size, font, space, corner, shadow and "
+                                                           "duration the code uses, and how many remain once look-alikes merge (reports only; "
+                                                           "works before any system exists)")
+    p.add_argument("--project", default=None, help="folder to scan (default: the project root)")
+    p.add_argument("--open", action="store_true")
+    p.add_argument("--json", action="store_true", help="print the tree's data instead of writing the page")
+    p.add_argument("--out", default=None, help="where to write the page (default opendesigner/inventory.html)")
     p = sub.add_parser("adapt", parents=[common], help="adapt.html: what a reference (opendesigner-extract output) would change in this "
                                                        "system and what stays, side by side; records nothing")
     p.add_argument("file", help="the reference measurements: css_scan.py --json output, or the engine's reference schema")
@@ -14288,6 +14299,10 @@ def _main(argv=None):
         if not audit_py:
             raise SystemExit("audit-page needs scripts/audit.py next to engine.py.")
         return audit_py.audit_page(sys.modules[__name__], d, a.project, open_=a.open, as_json=a.json, out=a.out)
+    elif a.cmd == "inventory":
+        if not inventory_py:
+            raise SystemExit("inventory needs scripts/inventory.py next to engine.py.")
+        return inventory_py.inventory_page(sys.modules[__name__], d, a.project, open_=a.open, as_json=a.json, out=a.out)
     elif a.cmd == "adapt":
         if not audit_py:
             raise SystemExit("adapt needs scripts/audit.py next to engine.py.")

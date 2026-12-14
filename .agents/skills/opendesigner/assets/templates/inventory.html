@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenDesigner · Everything your code uses</title>
+<!--
+OpenDesigner visual template: the inventory (engine.py inventory). A tree of every design value the person's code uses
+today, by kind (colours, type, spacing, corners, shadows, motion, components), with how many there are now and how many
+remain once look-alikes merge. Two views of the same tree: Map (branches drawn left to right) and List (every value with
+where it is used). Reports only: nothing in the code changes.
+Feed it JSON in one of three ways: replace the contents of <script id="od-data">, set window.OD_DATA before the last script
+runs, or open the file with #data=<url-encoded JSON>. inventory.py writes every field; the sample below is small on purpose.
+No network requests, no dependencies.
+-->
+<style>
+:root{--bg:#f6f6f7;--surface:#fff;--fg:#18181b;--muted:#5d5d66;--faint:#8a8a94;--line:#e2e2e7;--line-strong:#c9c9d1;--raw:#c2410c;--raw-bg:#fff4ec;--tok:#166534;--tok-bg:#ecf8ef;--accent:#3b4cca;--r:10px;--font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111113;--surface:#19191c;--fg:#ececef;--muted:#a6a6b0;--faint:#7c7c86;--line:#2c2c32;--line-strong:#3d3d45;--raw:#fb923c;--raw-bg:#2a1a10;--tok:#4ade80;--tok-bg:#10241a;--accent:#8b96ff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#111113;--surface:#19191c;--fg:#ececef;--muted:#a6a6b0;--faint:#7c7c86;--line:#2c2c32;--line-strong:#3d3d45;--raw:#fb923c;--raw-bg:#2a1a10;--tok:#4ade80;--tok-bg:#10241a;--accent:#8b96ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono);font-size:12.5px}
+header{max-width:1240px;margin:0 auto;padding:40px 24px 8px}
+.eyebrow{margin:0;color:var(--muted);font:500 12px/16px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+h1{margin:10px 0 0;font-size:30px;line-height:36px;letter-spacing:-.02em;font-weight:650;text-wrap:balance}
+.lede{margin:10px 0 0;max-width:66ch;color:var(--muted);font-size:15px;line-height:23px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:28px 0 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.stat b{display:block;font-size:26px;line-height:32px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:13px;line-height:18px}
+.stat .arrow{color:var(--faint);font-weight:400;margin:0 6px}
+.bar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:10px;background:var(--tok-bg)}
+.bar i{display:block;background:var(--raw)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;color:var(--muted);font-size:12px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:0}
+.toolbar{max-width:1240px;margin:0 auto;padding:24px 24px 12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.seg button{border:0;background:none;min-height:34px;padding:0 16px;border-radius:999px;font-weight:550;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.hint{color:var(--muted);font-size:13px}
+main{max-width:1240px;margin:0 auto;padding:0 24px 64px}
+
+/* Map: the tree drawn left to right */
+.map-wrap{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:auto;position:relative}
+.map{position:relative;min-width:900px}
+.map svg{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.map path{fill:none;stroke:var(--line-strong);stroke-width:1.25}
+.node{position:absolute;transform:translateY(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 8px;min-height:32px;font-size:13px;line-height:18px;transition:border-color .15s,box-shadow .15s}
+button.node:hover{border-color:var(--line-strong)}
+.node.root{border-radius:12px;padding:10px 14px;font-weight:650;font-size:14px}
+.node.cat{font-weight:600;padding-right:10px}
+.node.open{border-color:var(--fg);box-shadow:0 0 0 1px var(--fg)}
+.node .chev{color:var(--faint);font-size:11px;margin-left:2px}
+.node .n{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:400}
+.node .ba{font:500 12px/16px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.node .ba b{color:var(--raw);font-weight:600}.node .ba em{font-style:normal;color:var(--tok);font-weight:600}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px var(--line-strong)}
+.dot.sq{border-radius:4px}
+.pill{font:500 11px/14px var(--mono);padding:1px 6px;border-radius:999px;background:var(--raw-bg);color:var(--raw)}
+.pill.tok{background:var(--tok-bg);color:var(--tok)}
+.node.leaf{padding:3px 10px 3px 6px;min-height:26px;font-size:12.5px}
+
+/* List: every value with where it is used */
+.cat-sec{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:0 0 16px;overflow:hidden}
+.cat-head{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+.cat-head h2{margin:0;font-size:17px;line-height:24px;font-weight:650;letter-spacing:-.01em}
+.cat-head p{margin:2px 0 0;color:var(--muted);font-size:13px;max-width:60ch}
+.cat-head .ba{font:500 14px/20px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.cat-head .ba b{color:var(--raw)}.cat-head .ba em{color:var(--tok);font-style:normal}
+.fam{padding:6px 20px 2px;color:var(--muted);font:500 11.5px/16px var(--mono);letter-spacing:.05em;text-transform:uppercase;margin-top:10px}
+.row{border-top:1px solid var(--line)}
+.fam + .row{border-top:0}
+.row > button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr) 110px;gap:16px;align-items:center;width:100%;padding:10px 20px;cursor:pointer}
+.row > button:hover{background:var(--bg)}
+.row > button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.lead{display:flex;align-items:center;gap:10px;min-width:0}
+.lead strong{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vars{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:2px 8px 2px 4px;font:12px/18px var(--mono);white-space:nowrap}
+.chip .dot{width:12px;height:12px}
+.chip.only{padding-left:8px}
+.uses{display:flex;align-items:center;gap:8px;justify-content:flex-end;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px}
+.uses i{display:block;height:4px;border-radius:2px;background:var(--line-strong);max-width:60px}
+.where{display:none;padding:0 20px 14px 20px;color:var(--muted)}
+.row.open .where{display:block}
+.where ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.where li{display:flex;gap:10px;flex-wrap:wrap}
+.where code{font:12px/18px var(--mono);color:var(--fg)}
+.tok-line{padding:12px 20px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.tok-line code{font:12px/18px var(--mono);color:var(--fg)}
+.more-rows{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;min-height:44px;color:var(--accent);font-weight:600}
+.next{margin:28px 0 0;padding:16px 20px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:14px}
+.next code{font:12.5px/18px var(--mono)}
+.notes{color:var(--muted);font-size:13px;margin:12px 0 0}
+[hidden]{display:none!important}
+@media (max-width:720px){
+  header{padding:28px 16px 4px}h1{font-size:24px;line-height:30px}
+  .toolbar,main{padding-left:16px;padding-right:16px}
+  .row > button{grid-template-columns:minmax(0,1fr) 72px;gap:8px 12px}
+  .row .vars{grid-column:1 / -1;grid-row:2}
+  .cat-head,.row > button,.fam,.where,.tok-line{padding-left:14px;padding-right:14px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow" id="eyebrow">Inventory</p>
+  <h1 id="title">Everything your code uses today</h1>
+  <p class="lede" id="lede"></p>
+  <div class="stats" id="stats"></div>
+</header>
+<div class="toolbar">
+  <div class="seg" role="group" aria-label="View">
+    <button type="button" data-view="map" aria-pressed="true">Map</button>
+    <button type="button" data-view="list" aria-pressed="false">List</button>
+  </div>
+  <span class="hint" id="hint">Click a branch to open it.</span>
+</div>
+<main>
+  <div id="map-view" class="map-wrap"><div class="map" id="map"><svg id="links" aria-hidden="true"></svg></div></div>
+  <div id="list-view" hidden></div>
+  <div class="next" id="next"></div>
+  <p class="notes" id="notes"></p>
+</main>
+<script type="application/json" id="od-data">
+{"project":"sample-app","filesScanned":3,"bound":false,"notes":[],
+ "summary":{"written":9,"after":6,"uses":31,"raw":24,"tokens":2,"tokenUses":7},
+ "branches":[
+  {"id":"colour","name":"Colours","plain":"Every colour the code paints with.","written":4,"after":2,"uses":14,"rawUses":12,"tokenUses":2,"files":2,
+   "defined":[{"name":"--brand","value":"#3b4cca","at":"src/app.css:2","uses":2}],"unused":0,
+   "groups":[{"label":"Neutrals","kind":"family","written":3,"after":1,"count":10,"children":[
+     {"label":"#111827","swatch":"#111827","variants":3,"count":10,"children":[
+       {"value":"#111827","count":7,"files":2,"token":false,"swatch":"#111827","where":["src/app.css:8","src/Card.tsx:12"],"more":0},
+       {"value":"#111111","count":2,"files":1,"token":false,"swatch":"#111111","where":["src/Nav.tsx:4"],"more":0},
+       {"value":"#10141f","count":1,"files":1,"token":false,"swatch":"#10141f","where":["src/Footer.tsx:9"],"more":0}]}]},
+    {"label":"Blues","kind":"family","written":1,"after":1,"count":4,"children":[
+     {"label":"#3b4cca","swatch":"#3b4cca","variants":1,"count":4,"children":[
+       {"value":"#3b4cca","count":4,"files":2,"token":false,"swatch":"#3b4cca","where":["src/Button.tsx:5"],"more":0}]}]}]},
+  {"id":"space","name":"Spacing","plain":"Padding, margins and gaps.","written":5,"after":4,"uses":17,"rawUses":12,"tokenUses":5,"files":3,"defined":[],"unused":0,
+   "groups":[{"label":"8px","variants":1,"count":6,"children":[{"value":"8px","count":6,"files":2,"token":true,"label":"p-2","where":["src/Card.tsx:3"],"more":0}]},
+    {"label":"16px","variants":2,"count":9,"children":[{"value":"16px","count":7,"files":2,"token":false,"where":["src/app.css:12"],"more":0},{"value":"15px","count":2,"files":1,"token":false,"where":["src/Nav.tsx:7"],"more":0}]}]}
+ ],
+ "next":"Next: `engine.py sketch` makes one set of tokens from these."}
+</script>
+<script>
+(function () {
+  var D;
+  try { D = window.OD_DATA || (location.hash.indexOf("#data=") === 0 ? JSON.parse(decodeURIComponent(location.hash.slice(6))) : JSON.parse(document.getElementById("od-data").textContent)); }
+  catch (e) { D = {branches: [], summary: {}}; }
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); };
+  var fmt = function (n) { return (n || 0).toLocaleString("en"); };
+  var code = function (s) { return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>"); };
+  var S = D.summary || {};
+
+  // ---- header
+  $("#eyebrow").textContent = "Inventory · " + (D.project || "your project");
+  $("#title").textContent = D.bound ? "Your code, against your system" : "Everything your code uses today";
+  $("#lede").textContent = D.bound
+    ? "Every colour, size, font, space, corner, shadow and duration in the code, grouped by the token it belongs to. Values with no token are still written by hand."
+    : "Every colour, size, font, space, corner, shadow and duration in " + fmt(D.filesScanned) + " files, as one tree. Values that look the same are grouped: each group can become one token.";
+  var rawPct = S.uses ? Math.round(100 * S.raw / S.uses) : 0;
+  $("#stats").innerHTML =
+    '<div class="stat"><b>' + fmt(S.written) + '<span class="arrow">→</span>' + fmt(S.after) + '</b><span>different values today, and after look-alikes merge</span></div>' +
+    '<div class="stat"><b>' + fmt(S.uses) + '</b><span>places that set a value</span><div class="bar" role="img" aria-label="' + rawPct + ' percent written by hand"><i style="width:' + rawPct + '%"></i></div>' +
+    '<div class="legend"><span><i style="background:var(--raw)"></i>' + rawPct + '% written by hand</span><span><i style="background:var(--tok-bg);box-shadow:inset 0 0 0 1px var(--tok)"></i>' + (100 - rawPct) + '% from a token</span></div></div>' +
+    '<div class="stat"><b>' + fmt(S.tokens) + '</b><span>tokens the code already defines (CSS variables)</span></div>';
+  $("#next").innerHTML = code(D.next || "");
+  $("#notes").textContent = (D.notes || []).join(". ");
+
+  // ---- the tree: one shape for both views. Colours: category > hue family > look-alike group > value.
+  var BR = D.branches || [];
+  var swatchOf = function (g) { return g.swatch || (g.children && g.children[0] && g.children[0].swatch); };
+  var baHTML = function (w, a) { return '<span class="ba"><b>' + fmt(w) + '</b> → <em>' + fmt(a) + '</em></span>'; };
+
+  // ---- Map view
+  var map = $("#map"), svg = $("#links"), open = {}, COLW = [0, 210, 470, 720, 960], ROW = 40, PAD = 28;
+  function kids(n) {
+    if (n.depth === 0) return BR.map(function (b) { return {depth: 1, ref: b, id: b.id}; });
+    if (!open[n.id]) return [];
+    var src = n.depth === 1 ? n.ref.groups : n.ref.children;
+    if (!src) return [];
+    var cap = n.depth === 1 ? 14 : 10, out = src.slice(0, cap).map(function (g, i) { return {depth: n.depth + 1, ref: g, id: n.id + "/" + i}; });
+    if (src.length > cap) out.push({depth: n.depth + 1, more: src.length - cap, id: n.id + "/more", parent: n});
+    return out;
+  }
+  function label(n) {
+    var r = n.ref;
+    if (n.more) return '<span class="n">+ ' + n.more + ' more · see List</span>';
+    if (n.depth === 0) return esc(D.project || "Your product") + ' ' + baHTML(S.written, S.after);
+    if (n.depth === 1) return esc(r.name) + ' ' + baHTML(r.written, r.after) + '<span class="chev">' + (open[n.id] ? "◂" : "▸") + '</span>';
+    var sw = swatchOf(r), dot = sw ? '<span class="dot' + (r.kind === "family" ? " sq" : "") + '" style="background:' + esc(sw) + '"></span>' : "";
+    if (r.kind === "family") return dot + esc(r.label) + ' ' + baHTML(r.written, r.after) + '<span class="chev">' + (open[n.id] ? "◂" : "▸") + '</span>';
+    if (r.children) {
+      var v = r.variants || r.children.length;
+      return dot + '<span class="mono">' + esc(r.label) + '</span> <span class="n">×' + fmt(r.count) + '</span>' +
+        (v > 1 ? ' <span class="pill">' + v + ' versions</span>' : (r.children[0].token ? ' <span class="pill tok">token</span>' : "")) +
+        (r.token ? ' <span class="pill tok">' + esc(r.token.path) + '</span>' : "") + (v > 1 ? '<span class="chev">' + (open[n.id] ? "◂" : "▸") + '</span>' : "");
+    }
+    return dot + '<span class="mono">' + esc(r.value) + '</span> <span class="n">×' + fmt(r.count) + '</span>' + (r.token ? ' <span class="pill tok">token</span>' : "");
+  }
+  function expandable(n) {
+    if (n.depth === 1) return true;
+    var r = n.ref;
+    return r && (r.kind === "family" || (r.children && (r.variants || r.children.length) > 1));
+  }
+  function drawMap() {
+    var nodes = [], links = [], y = 0;
+    (function walk(n) {
+      var ks = n.depth === 0 ? kids(n) : kids(n);
+      n.kids = ks;
+      if (!ks.length) { n.y = y; y += ROW; }
+      else { ks.forEach(walk); n.y = (ks[0].y + ks[ks.length - 1].y) / 2; }
+      nodes.push(n);
+      ks.forEach(function (k) { links.push([n, k]); });
+    })({depth: 0, id: "root"});
+    var H = y + PAD;
+    map.style.height = H + "px";
+    Array.prototype.slice.call(map.querySelectorAll(".node")).forEach(function (el) { el.remove(); });
+    var made = {};
+    nodes.forEach(function (n) {
+      var el = document.createElement(expandable(n) ? "button" : "div");
+      if (el.tagName === "BUTTON") { el.type = "button"; el.setAttribute("aria-expanded", open[n.id] ? "true" : "false"); }
+      el.className = "node" + (n.depth === 0 ? " root" : n.depth === 1 ? " cat" : (!n.ref || !n.ref.children) ? " leaf" : "") + (open[n.id] ? " open" : "");
+      el.style.left = (PAD + COLW[n.depth]) + "px";
+      el.style.top = (n.y + PAD) + "px";
+      el.innerHTML = label(n);
+      if (n.more) { el.style.cursor = "pointer"; el.addEventListener("click", function () { show("list"); }); }
+      if (el.tagName === "BUTTON") el.addEventListener("click", function () {
+        var was = !!open[n.id];
+        if (n.depth === 1) Object.keys(open).forEach(function (k) { delete open[k]; });  // one branch at a time keeps the map readable
+        else Object.keys(open).forEach(function (k) { if (k.indexOf(n.id + "/") === 0) delete open[k]; });
+        if (!was) { open[n.id] = true; var p = n.id.split("/"); for (var i = 1; i < p.length; i++) open[p.slice(0, i).join("/")] = true; }
+        else delete open[n.id];
+        drawMap();
+        var again = map.querySelector('[data-id="' + n.id.replace(/"/g, "") + '"]'); if (again) again.focus();
+      });
+      el.setAttribute("data-id", n.id);
+      map.appendChild(el);
+      made[n.id] = el;
+    });
+    var W = 0;
+    nodes.forEach(function (n) { W = Math.max(W, made[n.id].offsetLeft + made[n.id].offsetWidth); });
+    map.style.width = (W + PAD) + "px";
+    svg.setAttribute("width", W + PAD); svg.setAttribute("height", H);
+    svg.innerHTML = links.map(function (l) {
+      var a = made[l[0].id], b = made[l[1].id];
+      var x1 = a.offsetLeft + a.offsetWidth, y1 = l[0].y + PAD, x2 = b.offsetLeft, y2 = l[1].y + PAD, mx = (x1 + x2) / 2;
+      return '<path d="M' + x1 + ' ' + y1 + ' C' + mx + ' ' + y1 + ' ' + mx + ' ' + y2 + ' ' + x2 + ' ' + y2 + '"/>';
+    }).join("");
+  }
+
+  // ---- List view
+  function chip(v) {
+    var sw = v.swatch ? '<span class="dot" style="background:' + esc(v.swatch) + '"></span>' : "";
+    return '<span class="chip' + (sw ? "" : " only") + '">' + sw + esc(v.value) + ' <span style="color:var(--muted)">×' + fmt(v.count) + '</span>' +
+      (v.token ? ' <span class="pill tok">token</span>' : "") + '</span>';
+  }
+  function rowHTML(g, max) {
+    var vs = g.children || [], sw = swatchOf(g);
+    var where = vs.map(function (v) {
+      return '<li><code>' + esc(v.value) + '</code>' + (v.label ? '<span>' + esc(v.label) + '</span>' : "") + '<span>' + v.where.map(function (w) { return '<code>' + esc(w) + '</code>'; }).join(", ") +
+        (v.more ? " and " + v.more + " more" : "") + '</span></li>';
+    }).join("");
+    return '<div class="row"><button type="button" aria-expanded="false"><span class="lead">' + (sw ? '<span class="dot" style="background:' + esc(sw) + '"></span>' : "") +
+      '<strong class="mono">' + esc(g.label) + '</strong>' + ((g.variants || vs.length) > 1 ? '<span class="pill">' + (g.variants || vs.length) + ' versions</span>' : "") +
+      (g.token ? '<span class="pill tok">' + esc(g.token.path) + '</span>' : "") + '</span>' +
+      '<span class="vars">' + vs.slice(0, 6).map(chip).join("") + (vs.length > 6 ? '<span class="chip only">+' + (vs.length - 6) + '</span>' : "") + '</span>' +
+      '<span class="uses"><i style="width:' + Math.max(4, Math.round(60 * g.count / max)) + 'px"></i>' + fmt(g.count) + '</span></button>' +
+      '<div class="where"><ul>' + where + '</ul></div></div>';
+  }
+  function drawList() {
+    var out = BR.map(function (b) {
+      var flat = [];
+      (b.groups || []).forEach(function (g) { if (g.kind === "family") { flat.push({fam: g}); g.children.forEach(function (c) { flat.push({g: c}); }); } else flat.push({g: g}); });
+      var max = Math.max.apply(null, flat.filter(function (x) { return x.g; }).map(function (x) { return x.g.count; }).concat([1]));
+      var LIM = 24, shown = 0, body = "", hiddenRows = "";
+      flat.forEach(function (x) {
+        var h = x.fam ? '<p class="fam">' + esc(x.fam.label) + ' · ' + x.fam.written + ' → ' + x.fam.after + '</p>' : rowHTML(x.g, max);
+        if (x.g) shown++;
+        if (shown > LIM && x.g) hiddenRows += h; else if (shown > LIM) hiddenRows += h; else body += h;
+      });
+      var defined = (b.defined || []);
+      var tok = defined.length ? '<div class="tok-line">Tokens already defined: ' + defined.slice(0, 8).map(function (t) { return '<code>' + esc(t.name) + '</code>' + (t.uses ? "" : " (unused)"); }).join(", ") +
+        (defined.length > 8 ? " and " + (defined.length - 8) + " more" : "") + (b.unused ? ". " + b.unused + " of them are never used." : ".") + '</div>' : "";
+      return '<section class="cat-sec" id="cat-' + esc(b.id) + '"><div class="cat-head"><div><h2>' + esc(b.name) + '</h2><p>' + esc(b.plain) + '</p></div>' +
+        '<span class="ba"><b>' + fmt(b.written) + '</b> today → <em>' + fmt(b.after) + '</em> after merging</span></div>' + body +
+        (hiddenRows ? '<div class="rest" hidden>' + hiddenRows + '</div><button type="button" class="more-rows">Show ' + (shown - LIM) + ' more</button>' : "") + tok + '</section>';
+    }).join("");
+    var lv = $("#list-view");
+    lv.innerHTML = out;
+    lv.addEventListener("click", function (e) {
+      var b = e.target.closest(".row > button");
+      if (b) { var r = b.parentElement, o = !r.classList.contains("open"); r.classList.toggle("open", o); b.setAttribute("aria-expanded", o ? "true" : "false"); return; }
+      var m = e.target.closest(".more-rows");
+      if (m) { m.previousElementSibling.hidden = false; m.remove(); }
+    });
+  }
+
+  function show(v) {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-view]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-view") === v ? "true" : "false"); });
+    $("#map-view").hidden = v !== "map";
+    $("#list-view").hidden = v !== "list";
+    $("#hint").textContent = v === "map" ? "Click a branch to open it." : "Click a row to see the files and lines.";
+    try { localStorage.setItem("od-inventory-view", v); } catch (e) {}
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-view]"), function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-view")); }); });
+  drawList();
+  if (BR.length) { open[BR[0].id] = true; }
+  drawMap();
+  var start = "map"; try { start = localStorage.getItem("od-inventory-view") || "map"; } catch (e) {}
+  show(start);
+})();
+</script>
+</body>
+</html>
