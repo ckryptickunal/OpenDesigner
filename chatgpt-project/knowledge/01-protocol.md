@@ -59,6 +59,7 @@ Read at the start: `references/rules.md` (how to talk), `references/zoom.md` (th
 ## Start
 1. **Look before you ask.** Check for `opendesigner/`, `DESIGN.md`, `PRODUCT.md`, token files, `tailwind.config.*`, CSS custom properties, `package.json`, and logo or font files. Never ask something a file already answers. If `opendesigner/state.json` exists, switch to opendesigner-extend.
    - Run `python3 <skill>/scripts/engine.py detect` first. It only reads. Each sketch question it answers becomes one confirm line, not a question (`zoom.md`, level 0).
+   - **Code already built?** Run `engine.py inventory --open` and show it before the first question: every value the code uses, as a tree, and how many remain once look-alikes merge. After `build`, run it again, then fix with `audit-page`.
    - The stack comes from `package.json`; ask which framework only when no file settles it (`rules.md` section 3).
 2. **Set up.** Run `python3 <skill>/scripts/engine.py init --name "<product or folder name>"`. The product name from the sketch (`sketch --name`) replaces the folder name later. `init` also applies the house standards (`references/standards.md`) and locks them. Don't ask about them; mention them once, in the first result.
    - `init` (or `sketch`) writes `opendesigner/PROTOCOL.md`: six steps, each ending at an owner gate, and the checks every round runs. Follow it from step 1. For a built product, step 1 starts with the audit.
@@ -82,7 +83,7 @@ Details are in `references/zoom.md`.
 - Everything else about talking is in `references/rules.md`: one idea per message, switching voices, options, the question card, and how to sort decisions.
 
 ## Show, then ask: the visual ladder
-Use the best surface the host supports, and say which one you use. Never block on a visual. Every visual has a text version.
+Use the best surface the host has, and say which. Never block on a visual. Every visual has a text version.
 1. An OpenDesigner MCP App view, if its tools are present (phase 2).
 2. Host-rendered HTML: Claude custom visuals or artifacts, Claude Code artifacts, the Codex desktop browser, ChatGPT canvas. Paste a template from `assets/templates/` with its `od-data` JSON filled in.
 3. A Figma or Paper canvas, when that MCP is connected (see opendesigner-export).
@@ -90,21 +91,19 @@ Use the best surface the host supports, and say which one you use. Never block o
 5. The host's question tool (Claude AskUserQuestion, Codex `request_user_input`): one question per call, up to 4 options.
 6. Plain text: numbered options with values.
 
-**Sketch questions go one per message too,** even when you know the next three.
-
-**Something new gets three seeds.** When they ask for something new (a new colour, look or direction), show three that differ, each labelled as a starting point, and let them pick. Never pick one silently.
+**Something new gets three seeds:** a new colour, look or direction comes as three that differ, each labelled a starting point. They pick; never pick silently.
 
 Show the overview after the sketch and after each zoom, and fill a template only with real values (`engine.py show <template>`). What the overview holds, the templates, the Design System artifact and **Copy my choice**: `references/visuals.md`.
 
 ## The engine
-Every command and its flags: `references/engine.md`. The ones most sessions use: `status`, `detect`, `init`, `sketch`, `pick` and `set` (with `--set-by`: your own pick is never `chosen`; `chosen` needs `--quote` with their words), `build`, `review`, `feedback`, `handoff`, `guard` and `version`.
+Every command and its flags: `references/engine.md`. The ones most sessions use: `status`, `detect`, `inventory`, `init`, `sketch`, `pick` and `set` (with `--set-by`: your own pick is never `chosen`; `chosen` needs `--quote` with their words), `build`, `review`, `feedback`, `handoff`, `guard` and `version`.
 
-After every change, run `build` before showing results, so the exports, overview and preview are never stale. Fix every error first. When `pick` or `set` says an answer changes no tokens, it is still saved (as a DESIGN.md rule or a PRODUCT.md fact). Tell the person so, in a few words.
+After every change, run `build` before showing results, so nothing shown is stale. Fix every error first. When `pick` or `set` says an answer changes no tokens, it is still saved (a DESIGN.md rule or PRODUCT.md fact); say so briefly.
 
 At the start of work on an existing system, run `engine.py version`, and say in one line when the system is older or newer than this copy (`references/engine.md`, "Versions").
 
 ## The journey log (only after a yes)
-The journey log is a private diary of the person's steps, kept in their project files, showing where the questions slow people down. `rules.md` section 11 says what to log and when. Its commands are in `references/engine.md`.
+A private diary of the person's steps, kept in their project files. `rules.md` section 11 says what to log and when. Its commands are in `references/engine.md`.
 - Never mention the log in normal messages. Never log before a clear yes.
 - Help and frustration belong to the step that caused them. Sharing an anonymous report is a separate yes, asked once, at the end of the first session (`rules.md` section 11).
 
@@ -598,6 +597,7 @@ python3 <skill>/scripts/engine.py preview [--open]           opendesigner/previe
 python3 <skill>/scripts/engine.py show <template> [--open]   one visual template filled with real values (opendesigner/preview/)
 python3 <skill>/scripts/engine.py build [--force]            generate and validate; exports, DESIGN.md, overview, filled templates and preview only if there are no errors
 python3 <skill>/scripts/engine.py review [--project src/] [--strict]   end-of-implementation check: hard-coded values, broken standards, removed things that came back, od-ignore without a reason, guard problems (tokens edited by hand, a locked decision undone), validate errors, stale DESIGN.md; runs without a system too. Last line "Review: ok" or what is left to fix; --strict exits 1 unless it is ok, and always when AGENTS.md, CLAUDE.md or DESIGN.md point at a missing opendesigner/
+python3 <skill>/scripts/engine.py inventory [--project src/] [--open] [--json] [--out f]   opendesigner/inventory.html: the first look at a built product. A tree of every colour, type size, weight, typeface, line height, space, corner, shadow, duration and component look the code uses (CSS, style objects, Tailwind classes), each with its uses and file:line, grouped into look-alikes, with "written today → after merging" on every branch and the tokens the code already defines. Needs no system; once one exists each group names its token. Reports only
 python3 <skill>/scripts/engine.py audit-page [--project src/] [--open] [--json]   opendesigner/audit.html: the system as the code builds it. Each token with where the code uses it, each decision and whether it changes tokens, then every inconsistency (near-duplicate colours, spacing, type sizes and corners off the scale, values on the scale typed by hand, raw shadows, components drawn several ways) with file:line evidence, a count and options previewed with the project's own values. Builds on review's scan; reports only. Choices come back as OD:fix and OD:waive lines
 python3 <skill>/scripts/engine.py adapt <reference.json> [--open] [--json]   opendesigner/adapt.html: what a reference (css_scan.py --json output) would change in this system and what stays, side by side, drawn with both systems' tokens. Locked values, standards and identity (brand colour, typefaces) stay. Records nothing; choices come back as OD:accept lines
 python3 <skill>/scripts/engine.py keep "<od-ignore reason>" --quote "<the owner's words>"   the owner approves an od-ignore reason; until then review counts those lines as open (S4 #2). keep with no reason lists them; --remove withdraws one
@@ -1147,11 +1147,16 @@ The audit only reports. It never edits their code (AGENTS.md: checks report; STD
 
 ## The fast path
 **A built product comes first as an audit, even when they say "just do it".** If the UI already exists, never rewrite every page in one go. The fast path is three steps, with no interview:
-1. Audit it with `references/audit.md`: read the front-end code, measure the rendered pages, and go through every button, typeface, weight, size and colour. Each problem gets one row: where it is (file, selector, value or measured number), what is wrong in plain words, the fix, and what practice says with its source.
+1. Audit it with `references/audit.md`. Start with `engine.py inventory --open`: one tree of every colour, size, font, space, corner, shadow, duration and component look the code uses, with `file:line` for each and how many remain once look-alikes merge. It works before any system exists, so the person sees what is scattered before you ask anything. Then read the front-end code, measure the rendered pages, and go through every button, typeface, weight, size and colour. Each problem gets one row: where it is (file, selector, value or measured number), what is wrong in plain words, the fix, and what practice says with its source.
 2. Fix them on one page, from tokens, and show that page beside the original.
 3. Roll it out to the rest after they say yes.
 
 A person in a hurry still gets a finished page in the first reply. What they don't get is three rewritten pages they never saw. Nothing is "done" until it has been compared with shipped work ("Correct is not finished", below).
+
+## The inventory: the first picture
+`engine.py inventory --open` writes `opendesigner/inventory.html`. Two views of one tree: **Map** (branches left to right: product, then each kind of value, then colour families, then each group of look-alikes, then the values in it) and **List** (every group with its variants, their counts and where each is used). Each branch reads "written today → after merging". Show it as the first result for a built product, in one line: "Your code uses N different values; about M would cover them." It reports only and needs no `state.json`. After `sketch` and `build`, run it again: each group then names the token it maps to, so the same tree shows what was unified and what is still written by hand. `--json` gives the data.
+
+What counts: CSS, `<style>` blocks, style objects and Tailwind classes (arbitrary values such as `p-[13px]` are raw; theme classes such as `p-4` are tokens, read at Tailwind's default scale, and palette colours get a swatch only when `node_modules/tailwindcss` is installed). Generated files, comments and `od-ignore` lines are skipped, as in `review`.
 
 ## The audit page, when there is a system
 When the project has `opendesigner/state.json` (their own, or one `sketch` just made), run `engine.py audit-page --open` before the checklist below. It is the code-side half of the audit, on one page the person can read: every token with where the code uses it, every decision and whether it changes tokens, and every inconsistency with `file:line` evidence, a count and two or three options previewed with their own values. It reports only. Their picks come back as `OD:fix` and `OD:waive` lines (`rules.md` section 9); each becomes a ledger item.

@@ -69,6 +69,7 @@ Read at the start: `references/rules.md` (how to talk), `references/zoom.md` (th
 ## Start
 1. **Look before you ask.** Check for `opendesigner/`, `DESIGN.md`, `PRODUCT.md`, token files, `tailwind.config.*`, CSS custom properties, `package.json`, and logo or font files. Never ask something a file already answers. If `opendesigner/state.json` exists, switch to opendesigner-extend.
    - Run `python3 <skill>/scripts/engine.py detect` first. It only reads. Each sketch question it answers becomes one confirm line, not a question (`zoom.md`, level 0).
+   - **Code already built?** Run `engine.py inventory --open` and show it before the first question: every value the code uses, as a tree, and how many remain once look-alikes merge. After `build`, run it again, then fix with `audit-page`.
    - The stack comes from `package.json`; ask which framework only when no file settles it (`rules.md` section 3).
 2. **Set up.** Run `python3 <skill>/scripts/engine.py init --name "<product or folder name>"`. The product name from the sketch (`sketch --name`) replaces the folder name later. `init` also applies the house standards (`references/standards.md`) and locks them. Don't ask about them; mention them once, in the first result.
    - `init` (or `sketch`) writes `opendesigner/PROTOCOL.md`: six steps, each ending at an owner gate, and the checks every round runs. Follow it from step 1. For a built product, step 1 starts with the audit.
@@ -92,7 +93,7 @@ Details are in `references/zoom.md`.
 - Everything else about talking is in `references/rules.md`: one idea per message, switching voices, options, the question card, and how to sort decisions.
 
 ## Show, then ask: the visual ladder
-Use the best surface the host supports, and say which one you use. Never block on a visual. Every visual has a text version.
+Use the best surface the host has, and say which. Never block on a visual. Every visual has a text version.
 1. An OpenDesigner MCP App view, if its tools are present (phase 2).
 2. Host-rendered HTML: Claude custom visuals or artifacts, Claude Code artifacts, the Codex desktop browser, ChatGPT canvas. Paste a template from `assets/templates/` with its `od-data` JSON filled in.
 3. A Figma or Paper canvas, when that MCP is connected (see opendesigner-export).
@@ -100,21 +101,19 @@ Use the best surface the host supports, and say which one you use. Never block o
 5. The host's question tool (Claude AskUserQuestion, Codex `request_user_input`): one question per call, up to 4 options.
 6. Plain text: numbered options with values.
 
-**Sketch questions go one per message too,** even when you know the next three.
-
-**Something new gets three seeds.** When they ask for something new (a new colour, look or direction), show three that differ, each labelled as a starting point, and let them pick. Never pick one silently.
+**Something new gets three seeds:** a new colour, look or direction comes as three that differ, each labelled a starting point. They pick; never pick silently.
 
 Show the overview after the sketch and after each zoom, and fill a template only with real values (`engine.py show <template>`). What the overview holds, the templates, the Design System artifact and **Copy my choice**: `references/visuals.md`.
 
 ## The engine
-Every command and its flags: `references/engine.md`. The ones most sessions use: `status`, `detect`, `init`, `sketch`, `pick` and `set` (with `--set-by`: your own pick is never `chosen`; `chosen` needs `--quote` with their words), `build`, `review`, `feedback`, `handoff`, `guard` and `version`.
+Every command and its flags: `references/engine.md`. The ones most sessions use: `status`, `detect`, `inventory`, `init`, `sketch`, `pick` and `set` (with `--set-by`: your own pick is never `chosen`; `chosen` needs `--quote` with their words), `build`, `review`, `feedback`, `handoff`, `guard` and `version`.
 
-After every change, run `build` before showing results, so the exports, overview and preview are never stale. Fix every error first. When `pick` or `set` says an answer changes no tokens, it is still saved (as a DESIGN.md rule or a PRODUCT.md fact). Tell the person so, in a few words.
+After every change, run `build` before showing results, so nothing shown is stale. Fix every error first. When `pick` or `set` says an answer changes no tokens, it is still saved (a DESIGN.md rule or PRODUCT.md fact); say so briefly.
 
 At the start of work on an existing system, run `engine.py version`, and say in one line when the system is older or newer than this copy (`references/engine.md`, "Versions").
 
 ## The journey log (only after a yes)
-The journey log is a private diary of the person's steps, kept in their project files, showing where the questions slow people down. `rules.md` section 11 says what to log and when. Its commands are in `references/engine.md`.
+A private diary of the person's steps, kept in their project files. `rules.md` section 11 says what to log and when. Its commands are in `references/engine.md`.
 - Never mention the log in normal messages. Never log before a clear yes.
 - Help and frustration belong to the step that caused them. Sharing an anonymous report is a separate yes, asked once, at the end of the first session (`rules.md` section 11).
 

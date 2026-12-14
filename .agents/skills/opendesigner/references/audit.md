@@ -6,11 +6,16 @@ The audit only reports. It never edits their code (AGENTS.md: checks report; STD
 
 ## The fast path
 **A built product comes first as an audit, even when they say "just do it".** If the UI already exists, never rewrite every page in one go. The fast path is three steps, with no interview:
-1. Audit it with `references/audit.md`: read the front-end code, measure the rendered pages, and go through every button, typeface, weight, size and colour. Each problem gets one row: where it is (file, selector, value or measured number), what is wrong in plain words, the fix, and what practice says with its source.
+1. Audit it with `references/audit.md`. Start with `engine.py inventory --open`: one tree of every colour, size, font, space, corner, shadow, duration and component look the code uses, with `file:line` for each and how many remain once look-alikes merge. It works before any system exists, so the person sees what is scattered before you ask anything. Then read the front-end code, measure the rendered pages, and go through every button, typeface, weight, size and colour. Each problem gets one row: where it is (file, selector, value or measured number), what is wrong in plain words, the fix, and what practice says with its source.
 2. Fix them on one page, from tokens, and show that page beside the original.
 3. Roll it out to the rest after they say yes.
 
 A person in a hurry still gets a finished page in the first reply. What they don't get is three rewritten pages they never saw. Nothing is "done" until it has been compared with shipped work ("Correct is not finished", below).
+
+## The inventory: the first picture
+`engine.py inventory --open` writes `opendesigner/inventory.html`. Two views of one tree: **Map** (branches left to right: product, then each kind of value, then colour families, then each group of look-alikes, then the values in it) and **List** (every group with its variants, their counts and where each is used). Each branch reads "written today → after merging". Show it as the first result for a built product, in one line: "Your code uses N different values; about M would cover them." It reports only and needs no `state.json`. After `sketch` and `build`, run it again: each group then names the token it maps to, so the same tree shows what was unified and what is still written by hand. `--json` gives the data.
+
+What counts: CSS, `<style>` blocks, style objects and Tailwind classes (arbitrary values such as `p-[13px]` are raw; theme classes such as `p-4` are tokens, read at Tailwind's default scale, and palette colours get a swatch only when `node_modules/tailwindcss` is installed). Generated files, comments and `od-ignore` lines are skipped, as in `review`.
 
 ## The audit page, when there is a system
 When the project has `opendesigner/state.json` (their own, or one `sketch` just made), run `engine.py audit-page --open` before the checklist below. It is the code-side half of the audit, on one page the person can read: every token with where the code uses it, every decision and whether it changes tokens, and every inconsistency with `file:line` evidence, a count and two or three options previewed with their own values. It reports only. Their picks come back as `OD:fix` and `OD:waive` lines (`rules.md` section 9); each becomes a ledger item.

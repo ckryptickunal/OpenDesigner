@@ -28,6 +28,7 @@ All notable changes to OpenDesigner are recorded here. The format follows [Keep 
 - **Smart UI hides an empty warning band** (2026-11-17). An approval with no warning no longer shows an amber band holding only its icon. When the answer has a fuller line for what the button sends, such as "Standard, 1 checked bag" for the fare, the approval shows that line instead of the raw value.
 
 ### Added
+- **See every design value your code uses, as one tree** (2026-12-14). In a project that already has a front end, OpenDesigner now starts with `engine.py inventory`: a page that maps every colour, size, font, space, corner, shadow and duration the code uses, with where each one is and how many are left once look-alikes merge.
 
 - **shadcn/ui export** (2026-11-26). `engine.py export --format shadcn` writes `build/shadcn/globals.css`, which points shadcn's variables (`--background`, `--primary`, `--ring`, sidebar, `--radius`) at your design system. Replace the blocks `shadcn init` wrote with one import, and shadcn components use your colours and radii in light and dark, with `data-theme` or `.dark`.
 
