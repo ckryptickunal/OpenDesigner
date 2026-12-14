@@ -6307,7 +6307,7 @@ def cmd_status(d, as_json=False, hook=False):
     read = [p for p in (os.path.join(d, "PROTOCOL.md"), os.path.join(d, "RULES.md"), os.path.join(root, "DESIGN.md")) if os.path.exists(p)]
     if as_json:
         print(json.dumps(dict(f, system=state.get("name"), dir=d, read=read, rules=rules, notes=len(notes) - rules,
-                              version=OPENDESIGNER_VERSION), indent=2, ensure_ascii=False))
+                              version=OPENDESIGNER_VERSION, tasteIndexes=taste_indexes(d, state)), indent=2, ensure_ascii=False))
         return 0
     engine = "python3 " + shlex.quote(os.path.abspath(__file__))
     print(f"OpenDesigner {OPENDESIGNER_VERSION}: {state.get('name')}, in {d}/")
@@ -6321,10 +6321,30 @@ def cmd_status(d, as_json=False, hook=False):
     print("Before the next round, read: " + (", ".join(os.path.relpath(p) for p in read) or "nothing written yet")
           + (f" ({rules} rule{'s' if rules != 1 else ''} and {len(notes) - rules} note{'s' if len(notes) - rules != 1 else ''} in RULES.md)"
              if notes else ""))
+    tix = taste_indexes(d, state)
+    if tix:
+        print("Taste Indexes (opendesigner-extract, taste_index.py): " + ", ".join(
+            f"{t['id']}" + (f" ({t['source']})" if t.get("source") else "") + (" <- the system follows this one" if t["follows"] else "")
+            for t in tix) + ("" if any(t["follows"] for t in tix) else "; the system follows none (ask the person; taste_index.py use <id>)"))
     print("Binding: tokens only; one question per call; show every round; every implementation ends with engine.py review "
           "and a re-read of DESIGN.md; owner corrections go to engine.py feedback \"<the rule>\" --kind note.")
     print_offer(d)
     return 0
+
+
+def taste_indexes(d, state):
+    """The Taste Indexes in opendesigner/taste-indexes/ (opendesigner-extract's taste_index.py), and which one the system follows."""
+    root, follows, out = os.path.join(d, "taste-indexes"), (state.get("tasteIndex") or {}).get("follows"), []
+    for name in sorted(os.listdir(root)) if os.path.isdir(root) else []:
+        p = os.path.join(root, name, "index.json")
+        if os.path.isfile(p):
+            try:
+                ix = read_json(p)
+            except (OSError, ValueError):
+                continue
+            out.append({"id": ix.get("id") or name, "source": ix.get("source"), "date": ix.get("date"), "follows": (ix.get("id") or name) == follows,
+                        "file": os.path.join(root, name, "TASTE-INDEX.md")})
+    return out
 
 
 HANDOFF_START = "<!-- opendesigner:start -->"
@@ -13723,7 +13743,10 @@ def fit_reference(ref, state=None):
         share = col.get("chromaticShare", m.get("chromaticShare"))
         if share is not None:  # how much of the page is coloured outweighs how strong the accent is (3 to 2)
             av = _inverse_anchors([[0, 0], [12, 0.01], [25, 0.05], [45, 0.15], [65, 0.35], [85, 0.6], [95, 0.9]], clamp(float(share), 0, 0.9))
-            v = 0.6 * av + 0.4 * v
+            # weighted by area: under 5% of the page in colour, the accent's chroma counts for less, down to nothing on a page
+            # with no colour (linear.app: 0.9% chromatic, a strong accent on focus rings only, read 38 before) [inferred]
+            w = 0.4 * clamp(float(share) / 0.05, 0, 1)
+            v = (1 - w) * av + w * v
         elif len(hues) >= 3:
             v = max(v, 62)
         add("dials.colorfulness", int(round(clamp(v, 0, 100))), conf("colorfulness"),

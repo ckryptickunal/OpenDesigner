@@ -4,7 +4,7 @@ The read_page.js tests need Node and are skipped without it. Fixtures are small 
 
     python3 skills/opendesigner-extract/scripts/test_extract.py
 """
-import contextlib, importlib.util, io, json, shutil, subprocess, sys, tempfile, unittest
+import contextlib, importlib.util, io, json, re, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -732,6 +732,197 @@ class ReviewFixes(unittest.TestCase):
         faces = eng.font_faces({"textFace": ["Die Grotesk C", "Inter"], "displayFace": ["Die Grotesk C", "Inter Tight"]})
         self.assertEqual(faces["text"]["stack"], ["Die Grotesk C", "Inter"])
         self.assertEqual(eng.font_faces({"textFace": "Inter"})["text"].get("stack"), None)
+
+
+class LinearTrialFixes(unittest.TestCase):
+    """Seven problems a Taste Index trial on linear.app found (2026-12-14), each on a small fixture capture, no network."""
+
+    @staticmethod
+    def dark_scan(**over):
+        """A white body element under one near-black surface on 90% of the page: light text, a faint ring, an accent only on focus
+        rings, small pills in a menu that outnumber the one main button, footer headings set larger than the body."""
+        roles = {"body": {"families": {"Inter Variable": 900}, "weights": {"400": 900}, "sizes": {"15": 900, "13": 100}, "tracking": {},
+                          "transform": {}, "lineHeight": {"1.6": 900}, "chars": 1000, "faces": {}},
+                 "caption": {"families": {"Inter Variable": 1000}, "weights": {"400": 1000}, "sizes": {"18": 700, "13": 300}, "tracking": {},
+                             "transform": {}, "lineHeight": {}, "chars": 1000, "faces": {}},
+                 "heading": {"families": {"Inter Variable": 300}, "weights": {"510": 300}, "sizes": {"64": 300}, "tracking": {}, "transform": {},
+                             "lineHeight": {}, "chars": 300, "faces": {}}}
+        pill = lambda **k: json.dumps({"bg": "#1b1c1d", "text": "#e3e4e6", "border": None, "radius": "full", "height": 28, "padX": 2,
+                                       "family": "Inter Variable", "size": 12, "weight": "510", "case": None, "tracking": 0, **k})
+        cap = capture(accentSources={"focus": {"#5e69d1": 3}, "token": {"#5e69d1": 2}}, typeRoles=roles,
+                      textSizes={"body": {"15": 900}, "caption": {"18": 700, "13": 300}, "heading": {"64": 300}},
+                      textElements={"body": {"15": 60}}, borders={"1px": 40}, borderColors={"#ffffff23": 40},
+                      shadows={"lch(100 0 0 / 0.137) 0px 0px 0px 1px": 12})
+        cap |= {"surfaces": {"pageBg": "#ffffff", "areas": {"#08090a": 0.9, "#ffffff": 0.02, "#f7f8f8": 0.03, "#1b1c1d": 0.05},
+                             "text": {"#f7f8f8": 0.55, "#8a8f98": 0.45}, "textShare": 0.04, "whitespace": 0.7, "blankRows": 0.3, "air": 1.5,
+                             "sections": [{"hex": "#08090a", "y": 500, "h": 7000}], "gradients": 0},
+                "layout": {"docHeight": 9000},
+                "components": {"button": {pill(): 9, pill(padX=8, firstScreen=False): 6,
+                                          json.dumps({"bg": "#e5e5e6", "text": "#08090a", "border": "1px #e5e5e6", "radius": "full", "height": 40,
+                                                      "padX": 16, "family": "Inter Variable", "size": 15, "weight": "510", "case": None,
+                                                      "tracking": 0, "firstScreen": True}): 1}}}
+        cap.update(over)
+        return css_scan.analyse(cap)
+
+    def test_1_the_surface_on_most_of_the_page_is_the_ground_and_check_reads_contrast(self):
+        a = self.dark_scan()
+        self.assertEqual(a["surfaces"]["pageBg"], "#08090a")
+        self.assertEqual(a["surfaces"]["bodyBg"], "#ffffff")
+        ix = taste_index.draft(a, "quiet-graphite")
+        by_var = {c["var"]: c["hex"] for c in ix["colors"]}
+        self.assertEqual((by_var["--ti-color-ground"], by_var["--ti-color-ink"]), ("#08090a", "#f7f8f8"))
+        self.assertIn(".ti { background: var(--ti-color-ground); color: var(--ti-color-ink);", taste_index.css_for(ix))
+        self.assertFalse(any("4.5:1" in e for e in taste_index.check(ix)[0]))
+        # a body element on most of the page stays the ground (a pink world on 58% does not take it: TasteIndexTool)
+        self.assertEqual(css_scan.analyse(capture() | {"surfaces": {"pageBg": "#fefefe", "areas": {"#f386a1": 0.58, "#fefefe": 0.42}}})
+                         ["surfaces"]["pageBg"], "#fefefe")
+        for c in ix["colors"]:  # the old reading: a white ground under near-white text fails the check
+            if c["hex"] == "#ffffff":
+                c["jobs"].insert(0, "ground: the page itself")
+            elif c["hex"] == "#08090a":
+                c["jobs"] = [j for j in c["jobs"] if not j.startswith("ground")] or ["surface"]
+        errs = taste_index.check(ix)[0]
+        self.assertTrue(any("4.5:1" in e and "SC 1.4.3" in e for e in errs), errs)
+
+    def test_2_lch_and_lab_colours_rings_and_border_alpha(self):
+        self.assertEqual(css_scan.parse_color("lch(100 0 0 / 0.137)"), ("#ffffff", 0.137))
+        self.assertEqual(css_scan.parse_color("lab(50 0 0)"), ("#777777", 1.0))
+        self.assertEqual(css_scan.parse_color("lch(54.29 106.8 40.86)")[0], "#ff0000")
+        self.assertEqual(css_scan.parse_color("oklab(0.628 0.225 0.126)")[0], "#ff0000")
+        layer = css_scan.parse_shadow_layer("lch(100 0 0 / 0.137) 0px 0px 0px 1px")
+        self.assertEqual((layer["x"], layer["y"], layer["blur"], layer["spread"], layer["alpha"]), (0, 0, 0, 1, 0.137))
+        self.assertEqual(css_scan.classify_layer(layer), "ring")
+        a = self.dark_scan()
+        self.assertNotIn("hard", a["depth"])  # was "100px 0px 0px 0.137px currentColor", a hard shadow
+        self.assertEqual(a["depth"]["rings"], 12)
+        self.assertEqual(a["color"]["borders"], {"#ffffff23": 40})
+        self.assertEqual(taste_index.draft(a, "quiet-graphite")["variables"]["--ti-color-border"], "#ffffff23")
+        if NODE:
+            items = [{"own": 0, "w": 300, "h": 100, "border": {"hex": "#ffffff", "a": 0.137, "w": 1}},
+                     {"own": 0, "w": 300, "h": 100, "border": {"hex": "#222222", "a": 1, "w": 1}}]
+            out = json.loads(subprocess.run([NODE, "-e", "const a=require(process.env.RP);const r=a.collect(" + json.dumps(items) + ",1280);"
+                                             "console.log(JSON.stringify([r.values.borderColors,a.edge({border:{hex:'#ffffff',a:0.137,w:1}})]))"],
+                                            capture_output=True, text=True, timeout=30, env={"RP": str(HERE / "read_page.js"), "PATH": ""}).stdout)
+            self.assertEqual(out, [{"#ffffff23": 1, "#222222": 1}, "1px #ffffff23"])
+
+    def test_3_add_and_rewrite_principles(self):
+        d = Path(tempfile.mkdtemp())
+        try:
+            ix = taste_index.draft(self.dark_scan(), "quiet-graphite")
+            taste_index.save_index(str(d), ix)
+            found = len(ix["principles"])
+            self.assertLess(found, 5)
+            self.assertTrue(any("5 to 7" in w and "principle add" in w for w in taste_index.check(ix)[1]))
+            with contextlib.redirect_stdout(io.StringIO()):
+                taste_index.cmd_set("quiet-graphite", "principle", ["add", "Light on dark", "near-white text on a near-black page"], str(d))
+            ix = taste_index.load_index(str(d), "quiet-graphite")
+            new = ix["principles"][-1]
+            self.assertEqual((new["name"], new["status"], new["keep"]), ("Light on dark", "inferred", True))
+            self.assertTrue(any("has no why" in e for e in taste_index.check(ix)[0]))  # the reason comes next
+            with contextlib.redirect_stdout(io.StringIO()):
+                taste_index.cmd_set("quiet-graphite", "why", [str(found + 1), "Dark makes the product the light source"], str(d))
+                for i in range(found + 2, 6):
+                    taste_index.cmd_set("quiet-graphite", "principle", ["add", f"Rule {i}"], str(d))
+                    taste_index.cmd_set("quiet-graphite", "why", [str(i), "A reason written from looking"], str(d))
+                taste_index.cmd_set("quiet-graphite", "principle", ["1", "text", "Colour stays rare"], str(d))
+            ix = taste_index.load_index(str(d), "quiet-graphite")
+            errs, warns = taste_index.check(ix)
+            self.assertEqual(errs, [])
+            self.assertFalse(any("5 to 7" in w for w in warns))
+            self.assertEqual((ix["principles"][0]["name"], ix["principles"][0]["status"]), ("Colour stays rare", "inferred"))
+            self.assertIn("Colour stays rare.** ", taste_index.render_md(ix))
+            with self.assertRaises(SystemExit), contextlib.redirect_stdout(io.StringIO()):
+                taste_index.cmd_set("quiet-graphite", "principle", ["add"], str(d))
+        finally:
+            shutil.rmtree(d)
+
+    @unittest.skipUnless(ENGINE, "engine.py not found")
+    def test_4_use_carries_theme_and_body_size_and_names_what_it_cannot(self):
+        d = Path(tempfile.mkdtemp())
+        try:
+            eng = taste_index.engine()
+            with contextlib.redirect_stdout(io.StringIO()):
+                eng.cmd_sketch(str(d / "opendesigner"), name="Trial", audience="regular", platforms="web", feel="friendly,minimal", quiet=True)
+            scan = d / "scan.json"
+            scan.write_text(json.dumps(self.dark_scan()))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(io.StringIO()):
+                taste_index.cmd_draft(str(scan), "quiet-graphite", "inspiration", None, str(d))
+            with contextlib.redirect_stdout(out):
+                taste_index.cmd_use("quiet-graphite", "free", str(d))
+            raw = json.loads((d / "opendesigner" / "state.json").read_text())["raw"]
+            self.assertEqual((raw["defaultTheme"], raw["flags"]["darkMode"], raw["baseSize"]), ("dark", True, 15))
+            text = out.getvalue()
+            self.assertIn("not carried: where the accent goes", text)
+            self.assertIn('engine.py set raw.focusColor "#5e69d1"', text)
+            self.assertIn('engine.py set raw.primaryActionColor "#e5e5e6"', text)
+            self.assertIn("engine.py pick Q-color-21", text)
+        finally:
+            shutil.rmtree(d)
+
+    def test_5_small_print_main_button_and_colourfulness_by_area(self):
+        a = self.dark_scan()
+        ix = taste_index.draft(a, "quiet-graphite")
+        small = next(t for t in ix["type"] if t["role"] == "small print")
+        self.assertEqual(small["sizes"], [13.0])  # 18 px footer headings are not small print under a 15 px body
+        self.assertEqual(ix["variables"]["--ti-size-small"], "13px")
+        self.assertTrue(any("small print" in u for u in ix["unsure"]))
+        btn = next(c for c in ix["components"] if c.get("kind") == "button")["values"]
+        self.assertEqual((btn["bg"], btn["height"], btn["padX"]), ("#e5e5e6", 40, 16))  # the pill call to action, not the menu pills
+        self.assertIn("height: 40px; padding: 0 16px;", taste_index.css_for(ix))
+        if ENGINE:
+            eng = taste_index.engine()
+            dial = next(p["value"] for p in eng.fit_reference(a)["proposals"] if p["path"] == "dials.colorfulness")
+            self.assertLess(dial, 25)  # under 1% of the page in colour; a strong accent on focus rings only read 38 before
+            pink = css_scan.analyse(capture(accentSources={"button": {"#f386a1": 6}}) | {"surfaces": {"pageBg": "#ffffff", "areas": {"#f386a1": 0.4,
+                                                                                                                                  "#ffffff": 0.6}}})
+            self.assertGreater(next(p["value"] for p in eng.fit_reference(pink)["proposals"] if p["path"] == "dials.colorfulness"), 60)
+
+    def test_6_a_missing_engine_says_so(self):
+        d = Path(tempfile.mkdtemp())
+        real = taste_index.engine
+        try:
+            taste_index.engine = lambda: None
+            scan = d / "scan.json"
+            scan.write_text(json.dumps(self.dark_scan()))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                taste_index.cmd_draft(str(scan), "quiet-graphite", "inspiration", None, str(d))
+            self.assertIn("not registered as a reference", out.getvalue())
+            self.assertIn("engine.py was not found next to this skill", out.getvalue())
+            with self.assertRaises(SystemExit) as ex:
+                taste_index.cmd_use("quiet-graphite", "free", str(d))
+            self.assertIn("engine.py was not found next to this skill", str(ex.exception))
+            self.assertNotIn("No design system", str(ex.exception))
+        finally:
+            taste_index.engine = real
+            shutil.rmtree(d)
+
+    def test_7_routing_names_the_taste_index_and_status_lists_them(self):
+        skills = HERE.parent.parent
+        desc = re.search(r"^description:\s*(.+)$", (skills / "opendesigner-extract" / "SKILL.md").read_text(), re.M)[1]
+        self.assertIn("Taste Index", desc)
+        self.assertIn("a look like", desc)
+        self.assertLessEqual(len(desc), 200)
+        main = (skills / "opendesigner" / "SKILL.md").read_text()
+        self.assertIn("\"copy this site's style\"", main)
+        self.assertIn("engine.py adapt`, or a Taste Index (its section 7", main)
+        zoom = (skills / "opendesigner" / "references" / "zoom.md").read_text()
+        self.assertIn("Which one when", zoom)
+        if ENGINE:
+            d = Path(tempfile.mkdtemp())
+            try:
+                eng = taste_index.engine()
+                with contextlib.redirect_stdout(io.StringIO()):
+                    eng.cmd_sketch(str(d / "opendesigner"), name="Trial", audience="regular", platforms="web", feel="friendly,minimal", quiet=True)
+                taste_index.save_index(str(d), taste_index.draft(self.dark_scan(), "quiet-graphite"))
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    eng.cmd_status(str(d / "opendesigner"))
+                self.assertIn("Taste Indexes (opendesigner-extract, taste_index.py): quiet-graphite", out.getvalue())
+                self.assertEqual(eng.taste_indexes(str(d / "opendesigner"), {})[0]["id"], "quiet-graphite")
+            finally:
+                shutil.rmtree(d)
 
 
 if __name__ == "__main__":

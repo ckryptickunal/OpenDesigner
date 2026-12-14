@@ -39,7 +39,8 @@ EXT = {".css", ".scss", ".less", ".html", ".htm", ".jsx", ".tsx", ".js", ".ts", 
 RULE_EXT = {".css", ".scss", ".less", ".html", ".htm", ".vue", ".svelte"}
 SKIP = {"node_modules", ".git", "dist", "build", ".next", "vendor", "coverage", "opendesigner"}
 NUM = r"(-?\d*\.?\d+)(px|rem|em|ms|s)?"
-NEUTRAL_MAX_C = 0.05   # OKLCH chroma under this is a gray or tinted neutral (slate reaches about 0.046)
+GROUND_SHARE = 0.7     # a surface on at least this share of the page area is the ground, whatever the body is painted [inferred]
+NEUTRAL_MAX_C = 0.05  # OKLCH chroma under this is a gray or tinted neutral (slate reaches about 0.046)
 ACCENT_WEIGHT = {"button": 3, "focus": 3, "selected": 2, "area": 1, "control": 2, "ring": 2, "emphasis": 2, "buttonBorder": 1,
                  "buttonText": 1, "link": 1, "hover": 1, "token": 1, "fieldBorder": 0.5}
 UA_LINK = {"#0000ee", "#551a8b", "#ee0000"}  # the browser's own link colours: shown on wrapper links, never chosen
@@ -87,6 +88,16 @@ def hex_norm(h):
     return "#" + h[:6] if len(h) in (6, 8) else None
 
 
+def hex_alpha(h):
+    """'#ffffff23' -> '#ffffff23' (alpha kept, read_page.js writes it for a see-through border); '#fff' -> '#ffffff'."""
+    h = str(h or "").strip().lstrip("#").lower()
+    if len(h) in (3, 4):
+        h = "".join(c * 2 for c in h)
+    if len(h) not in (6, 8) or not re.fullmatch(r"[0-9a-f]+", h):
+        return None
+    return "#" + (h if len(h) == 8 and h[6:] != "ff" else h[:6])
+
+
 def oklch(h):
     r, g, b = (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
     lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in (r, g, b)]
@@ -121,11 +132,27 @@ def _hsl_to_rgb(h, s, l):
     return [r + m, g + m, b + m]
 
 
-COLOR_RE = re.compile(r"#[0-9a-fA-F]{3,8}\b|(?:rgba?|hsla?|oklch)\([^()]*\)|\b(?:white|black|transparent)\b", re.I)
+def _lab_to_rgb(L, a, b):
+    """CIE Lab (D50, as CSS lab() and lch() use it) -> gamma-encoded sRGB, unclamped."""
+    fy = (L + 16) / 116
+    fx, fz = fy + a / 500, fy - b / 200
+    inv = lambda t: t ** 3 if t ** 3 > 216 / 24389 else (116 * t - 16) / (24389 / 27)
+    X, Y, Z = 0.3457 / 0.3585 * inv(fx), (fy ** 3 if L > 8 else L / (24389 / 27)), (1 - 0.3457 - 0.3585) / 0.3585 * inv(fz)
+    lin = (3.1341359569958707 * X - 1.6173863321612538 * Y - 0.4906619460083532 * Z,
+           -0.978795502912089 * X + 1.916254567259524 * Y + 0.03344273116131949 * Z,
+           0.07195537988411677 * X - 0.2289768264158322 * Y + 1.405386058324125 * Z)
+    return [12.92 * c if c <= 0.0031308 else 1.055 * max(c, 0) ** (1 / 2.4) - 0.055 for c in lin]
+
+
+# CSS Color 4 functions: a box-shadow such as `lch(100 0 0 / 0.137) 0px 0px 0px 1px` must lose its colour before the
+# lengths are read, or the colour's numbers become offsets
+COLOR_FN = r"(?:rgba?|hsla?|oklch|oklab|lch|lab)"
+COLOR_RE = re.compile(r"#[0-9a-fA-F]{3,8}\b|" + COLOR_FN + r"\([^()]*\)|\b(?:white|black|transparent)\b", re.I)
 
 
 def parse_color(tok):
-    """'#abc', 'rgb(...)', 'hsl(...)', 'oklch(...)', 'white', 'black', 'transparent' -> (hex, alpha) or None."""
+    """'#abc', 'rgb(...)', 'hsl(...)', 'oklch(...)', 'oklab(...)', 'lch(...)', 'lab(...)', 'white', 'black', 'transparent'
+    -> (hex, alpha) or None."""
     t = tok.strip().lower()
     if t in ("white", "black", "transparent"):
         return {"white": ("#ffffff", 1.0), "black": ("#000000", 1.0), "transparent": ("#000000", 0.0)}[t]
@@ -136,7 +163,7 @@ def parse_color(tok):
         if len(h) not in (6, 8) or not re.fullmatch(r"[0-9a-f]+", h):
             return None
         return "#" + h[:6], (int(h[6:8], 16) / 255 if len(h) == 8 else 1.0)
-    m = re.match(r"(rgba?|hsla?|oklch)\(([^()]*)\)", t)
+    m = re.match(r"(rgba?|hsla?|oklch|oklab|lch|lab)\(([^()]*)\)", t)
     if not m:
         return None
     fn, parts = m.group(1), [p for p in re.split(r"[\s,/]+", m.group(2).strip()) if p]
@@ -148,13 +175,35 @@ def parse_color(tok):
             rgb = [float(p[:-1]) / 100 if p.endswith("%") else float(p) / 255 for p in parts[:3]]
         elif fn.startswith("hsl"):
             rgb = _hsl_to_rgb(float(parts[0].replace("deg", "")) % 360, float(parts[1].rstrip("%")) / 100, float(parts[2].rstrip("%")) / 100)
+        elif fn in ("lab", "lch"):  # CIE L 0-100; a and b: 100% = 125; lch chroma: 100% = 150
+            n = lambda p, full: 0.0 if p == "none" else float(p[:-1]) / 100 * full if p.endswith("%") else float(p)
+            L = n(parts[0], 100)
+            if fn == "lab":
+                rgb = _lab_to_rgb(L, n(parts[1], 125), n(parts[2], 125))
+            else:
+                C, H = n(parts[1], 150), n(parts[2].replace("deg", ""), 360)
+                rgb = _lab_to_rgb(L, C * math.cos(math.radians(H)), C * math.sin(math.radians(H)))
         else:
             L = float(parts[0][:-1]) / 100 if parts[0].endswith("%") else float(parts[0])
-            C = float(parts[1][:-1]) / 100 * 0.4 if parts[1].endswith("%") else float(parts[1])
-            rgb = _oklch_to_rgb(L, C, 0.0 if parts[2] == "none" else float(parts[2].replace("deg", "")))
+            if fn == "oklab":
+                A, B = (0.0 if p == "none" else float(p[:-1]) / 100 * 0.4 if p.endswith("%") else float(p) for p in parts[1:3])
+                rgb = _oklch_to_rgb(L, math.hypot(A, B), math.degrees(math.atan2(B, A)))
+            else:
+                C = float(parts[1][:-1]) / 100 * 0.4 if parts[1].endswith("%") else float(parts[1])
+                rgb = _oklch_to_rgb(L, C, 0.0 if parts[2] == "none" else float(parts[2].replace("deg", "")))
     except ValueError:
         return None
     return _to_hex(rgb), max(0.0, min(1.0, a))
+
+
+def contrast(fg, bg):
+    """WCAG 2.2 contrast ratio of two opaque hex colours (SC 1.4.3 asks 4.5:1 for body text)."""
+    def lum(h):
+        c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    a, b = sorted((lum(hex_norm(fg)), lum(hex_norm(bg))), reverse=True)
+    return round((a + 0.05) / (b + 0.05), 2)
 
 
 def is_neutral(h):
@@ -320,7 +369,7 @@ def scan_files(paths):
             files += 1
             for k, v in re.findall(r"(--[\w-]+)\s*:\s*([^;}\n]+)", t):
                 props.setdefault(k, v.strip())
-            for tok in re.findall(r"#[0-9a-fA-F]{3,8}\b|(?:rgba?|hsla?|oklch)\([^()]*\)", t):
+            for tok in re.findall(r"#[0-9a-fA-F]{3,8}\b|" + COLOR_FN + r"\([^()]*\)", t):
                 c = parse_color(tok)
                 if c and c[1] > 0:
                     V["colors"][c[0]] += 1
@@ -592,7 +641,7 @@ def parse_shadow_layer(layer):
     inset = bool(re.search(r"\binset\b", layer))
     ctok = COLOR_RE.search(layer)
     col = parse_color(ctok.group(0)) if ctok else None
-    rest = COLOR_RE.sub(" ", layer).replace("inset", " ")
+    rest = re.sub(r"[\w-]+\([^()]*\)", " ", COLOR_RE.sub(" ", layer)).replace("inset", " ")  # color(), var() ...: never lengths
     nums = [px(v, u or "px") for v, u in re.findall(r"(-?\d*\.?\d+)(px|rem|em)?\b", rest)]
     if len(nums) < 2:
         return None
@@ -880,8 +929,12 @@ def measure_surfaces(cap):
             text[hex_norm(h)] += v
     ts = float(s.get("textShare") or 0)
     doc_h = (cap.get("layout") or {}).get("docHeight") or 0
-    ground = hex_norm(s.get("pageBg") or "#ffffff")  # a band in the page's own colour is ground, not another place
-    secs = [x for x in s.get("sections") or [] if (not doc_h or x["h"] < 0.9 * doc_h) and hex_norm(x["hex"]) != ground]
+    body_bg = hex_norm(s.get("pageBg") or "#ffffff")
+    ground = body_bg  # a band in the page's own colour is ground, not another place
+    top = areas.most_common(1)[0] if areas else None
+    if top and top[0] != body_bg and top[1] >= GROUND_SHARE:  # one surface covers most of the page: that is what people see
+        ground = top[0]  # (linear.app: a white body element under a near-black surface on about 90% of the page)
+    secs =[x for x in s.get("sections") or [] if (not doc_h or x["h"] < 0.9 * doc_h) and hex_norm(x["hex"]) != ground]
     worlds = Counter()
     for x in secs:
         worlds[hex_norm(x["hex"])] += x["h"]
@@ -890,6 +943,8 @@ def measure_surfaces(cap):
     chroma_text = sum(v for h, v in text.items() if not is_neutral(h)) * ts
     row = lambda h, v: {"hex": h, "share": round(v, 3), "oklch": list(oklch(h)), "chromatic": not is_neutral(h)}
     out = {"pageBg": ground,
+           **({"bodyBg": body_bg, "groundBasis": f"{ground} covers {round(top[1] * 100)}% of the page area; the body element's "
+                                                 f"own colour {body_bg} only {round(areas.get(body_bg, 0) * 100, 1):g}%"} if ground != body_bg else {}),
            "areas": [row(h, v) for h, v in areas.most_common(12) if v >= 0.001],
            "text": [row(h, v) for h, v in text.most_common(8) if v >= 0.005], "textShare": ts,
            "chromaticShare": round(chroma_bg + chroma_text, 3), "chromaticBackground": round(chroma_bg, 3), "chromaticText": round(chroma_text, 3),
@@ -996,7 +1051,7 @@ def analyse(cap):
             neutrals.append({"hex": h, "count": n, "oklch": list(oklch(h))})
     neutrals.sort(key=lambda x: -x["count"])
     out["color"] = {"accents": accents[:6], "neutrals": neutrals[:8], **aconf,
-                    "borders": {hex_norm(h): n for h, n in sorted((vals.get("borderColors") or {}).items(), key=lambda kv: -kv[1])[:4] if hex_norm(h)},
+                    "borders": {hex_alpha(h): n for h, n in sorted((vals.get("borderColors") or {}).items(), key=lambda kv: -kv[1])[:4] if hex_alpha(h)},
                     "note": "the accent hex is the reference's identity, a measurement only: carry its role and chroma level, never the hue as the person's primary"}
     mids = [x for x in neutrals if 0.25 <= x["oklch"][0] <= 0.85]
     if mids or neutrals:
