@@ -153,7 +153,7 @@ def _neighbours(v, steps):
 def _components(eng, d, project):
     """Component rules in the project's CSS (and <style> blocks), grouped by kind, with the values that draw them."""
     targets, base, _ = eng.review_targets(project, os.path.abspath(d))
-    state = eng.load_state(d)
+    state = eng.load_state(d) if eng.state_or_none(d) is not None else {}  # inventory.py reads components before any system exists
     rules_ = eng.exempt_rules(state)
     root = eng.exempt_root(d, project)
     found = collections.defaultdict(list)
