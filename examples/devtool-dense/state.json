@@ -356,7 +356,7 @@
   "references": {},
   "taste": {},
   "hashes": {
-    "DESIGN.md": "465c168ffb88ae34",
+    "DESIGN.md": "f1058f3f6c238817",
     "PRODUCT.md": "3d629420afa66b8c"
   },
   "exports": {
@@ -366,8 +366,8 @@
   },
   "locks": [],
   "opendesigner": {
-    "version": "0.3.1",
+    "version": "0.3.2",
     "created": null,
-    "built": "0.3.1"
+    "built": "0.3.2"
   }
 }

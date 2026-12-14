@@ -4,7 +4,7 @@ description: Learns a look from a site, screenshot, Figma file, CSS or brand boo
 license: MIT
 compatibility: Python 3.10+ (standard library). A browser tool or Figma MCP improves accuracy but is optional.
 metadata:
-  version: "0.3.1"
+  version: "0.3.2"
   homepage: "https://github.com/ckryptickunal/OpenDesigner"
 ---
 

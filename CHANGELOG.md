@@ -6,6 +6,8 @@ All notable changes to OpenDesigner are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.3.2]: 2026-12-14
+
 ### Fixed
 - **A Taste Index of a dark site reads dark** (2026-12-14). When one surface covers most of a page, it is now the ground, so a near-black site no longer gets a white ground under light text, and `check` fails below 4.5:1. Faint borders and `lch()` rings keep their transparency, `use` carries the theme and body size, and a principle can be added or rewritten.
 - **Every library card shows its whole component** (2026-11-29). On the component library page, cards far down the page were only sized once they scrolled near the screen, so a fast scroll could land on previews cut off at desktop width. Every card is now sized in short steps right after the page loads.
