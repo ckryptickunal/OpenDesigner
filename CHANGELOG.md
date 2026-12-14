@@ -7,6 +7,7 @@ All notable changes to OpenDesigner are recorded here. The format follows [Keep 
 ## [Unreleased]
 
 ### Fixed
+- **A Taste Index of a dark site reads dark** (2026-12-14). When one surface covers most of a page, it is now the ground, so a near-black site no longer gets a white ground under light text, and `check` fails below 4.5:1. Faint borders and `lch()` rings keep their transparency, `use` carries the theme and body size, and a principle can be added or rewritten.
 - **Every library card shows its whole component** (2026-11-29). On the component library page, cards far down the page were only sized once they scrolled near the screen, so a fast scroll could land on previews cut off at desktop width. Every card is now sized in short steps right after the page loads.
 - **The home page works better on phones** (2026-11-27). The install command shows in full, with a Copy button beside Send to my computer. A Menu button in the header reaches every link. The page no longer jumps while the review demo plays in Safari.
 - **Help is easy to find after installing** (2026-11-27). Under the install steps, a line points to Discussions and to reporting a problem. The test results on the home page use plainer words, and every Get started button goes to the install steps.

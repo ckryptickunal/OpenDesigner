@@ -10,6 +10,8 @@ Logos, brand names, imagery and written copy stay out, and font files are never 
     python3 taste_index.py set retro-os principles                  every principle found, numbered as the next two commands use them
     python3 taste_index.py set retro-os why 2 "A flat colour per section tells you where you are"
     python3 taste_index.py set retro-os principle 3 --drop          (or --keep; 5 to 7 are kept)
+    python3 taste_index.py set retro-os principle add "Short name" "What the pages show"    (inferred; then give it a why)
+    python3 taste_index.py set retro-os principle 3 text "New name" ["What the pages show"]   (rewrite one; it becomes inferred)
     python3 taste_index.py set retro-os never "Paragraphs in pixel type"    (always inferred; never --drop N removes one)
     python3 taste_index.py build retro-os        TASTE-INDEX.md, taste.css (a variable for every value) and specimen.html
     python3 taste_index.py check retro-os        the reel's structure is complete and every line says measured or inferred
@@ -56,8 +58,13 @@ ROLE_NAMES = {"heading": "display", "body": "text", "nav": "navigation", "contro
 
 
 # ---------- the engine (state, references, dials) ----------
+ENGINE_PLACES = (HERE / "engine.py", HERE.parent.parent / "opendesigner" / "scripts" / "engine.py")
+NO_ENGINE = ("engine.py was not found next to this skill (looked for " + " and ".join(str(p) for p in ENGINE_PLACES) + "). "
+             "Install the opendesigner skill beside opendesigner-extract (or use a release zip, which bundles it), then run this again.")
+
+
 def engine():
-    for p in (HERE / "engine.py", HERE.parent.parent / "opendesigner" / "scripts" / "engine.py"):
+    for p in ENGINE_PLACES:
         if p.exists():
             spec = importlib.util.spec_from_file_location("od_engine", p)
             mod = importlib.util.module_from_spec(spec)
@@ -103,6 +110,11 @@ def hex_name(h):
     names = ["pink", "red", "orange", "amber", "yellow", "lime", "green", "teal", "cyan", "blue", "violet", "magenta", "pink"]
     name = next(n for lo, hi, n in zip(cuts, cuts[1:], names) if lo <= H < hi)
     return ("deep " if L < 0.45 else "pale " if L > 0.85 else "") + name
+
+
+def with_alpha(h, alpha):
+    """'#ffffff', 0.137 -> '#ffffff23' (CSS 8-digit hex); opaque colours stay 6 digits."""
+    return h if alpha is None or alpha >= 0.995 else h + f"{max(0, min(255, round(alpha * 255))):02x}"
 
 
 def licence(face):
@@ -164,6 +176,7 @@ def colour_jobs(a):
     jobs, data = {}, {}
 
     def job(h, text, area=None, txt=None, generic=False):
+        parsed = css_scan.parse_color(h) if h else None
         h = css_scan.hex_norm(h)
         if not h or (generic and jobs.get(h)):
             return  # a generic job (surface, text) only names a colour that has no specific one
@@ -171,6 +184,8 @@ def colour_jobs(a):
         if text not in jobs[h]:
             jobs[h].append(text)
         d = data.setdefault(h, {"area": 0.0, "text": 0.0})
+        if parsed and parsed[1] < 1:  # a see-through border (#ffffff23) keeps its alpha
+            d["alpha"] = round(min(d.get("alpha", 1), parsed[1]), 3)
         if area is not None:
             d["area"] = max(d["area"], area)
         if txt is not None:
@@ -188,7 +203,8 @@ def colour_jobs(a):
         job(neutral_text[0], "ink: most text", txt=texts[neutral_text[0]])
     if len(neutral_text) > 1 and texts[neutral_text[1]] >= 0.05:
         L0, L1 = css_scan.oklch(neutral_text[0])[0], css_scan.oklch(neutral_text[1])[0]
-        job(neutral_text[1], "text on dark sections" if abs(L0 - L1) > 0.5 else "muted text: secondary lines and labels", txt=texts[neutral_text[1]])
+        job(neutral_text[1], (f"text on {'dark' if L1 > 0.5 else 'light'} sections" if abs(L0 - L1) > 0.5 else "muted text: secondary lines and labels"),
+            txt=texts[neutral_text[1]])
     acc = (col.get("accents") or [None])[0]
     if acc:
         where = ", ".join({"button": "buttons", "link": "links", "focus": "focus rings", "selected": "selected states", "emphasis": "coloured words",
@@ -220,7 +236,8 @@ def colour_jobs(a):
         L, C, H = css_scan.oklch(h)
         d = data.get(h, {})
         out.append({"hex": h, "name": hex_name(h), "jobs": js, "area": round(d.get("area") or areas.get(h, 0), 3),
-                    "text": round(d.get("text") or texts.get(h, 0), 3), "oklch": [L, C, H], "status": "measured"})
+                    "text": round(d.get("text") or texts.get(h, 0), 3), "oklch": [L, C, H], "status": "measured",
+                    **({"alpha": d["alpha"]} if d.get("alpha") is not None else {})})
     out.sort(key=lambda c: (-(c["area"] + c["text"] * 0.2), c["hex"]))
     for c in out:  # the variable is named after the colour's most important job
         heads = [j.split(":")[0].split(" ")[0] for j in c["jobs"]]
@@ -236,6 +253,7 @@ def colour_jobs(a):
 def type_roles(a):
     t = a.get("type") or {}
     roles = t.get("roles") or {}
+    body = a.get("bodySize") or (t.get("body") or {}).get("px")
     out = []
     order = ["heading", "body", "nav", "control", "label", "caption", "code", "noise"]
     for role in sorted(roles, key=lambda r: order.index(r) if r in order else 99):
@@ -247,8 +265,16 @@ def type_roles(a):
                 continue
             sub = substitute(fam, role)
             fc = (r.get("faces") or {}).get(fam) or {"sizes": r["sizes"], "weights": r["weights"]}
+            sizes, note = fc["sizes"][:4], None
+            if role == "caption" and body:  # small print is smaller than the body: a larger size in a footer is a footer heading
+                small = [s for s in fc["sizes"] if s < body]
+                if small != sizes:
+                    note = (f"small print: {', '.join(f'{s:g}' for s in fc['sizes'] if s >= body)} px left out, not smaller than the "
+                            f"{body:g} px body (footer headings, most likely)")
+                sizes = small[:4]
             out.append({"role": ROLE_NAMES.get(role, role), "from": role, "family": fam, "share": round(r["share"] * n / total, 3),
-                        "weights": [int(float(w)) for w in fc["weights"] if str(w).replace(".", "").isdigit()][:3], "sizes": fc["sizes"][:4],
+                        "weights": [int(float(w)) for w in fc["weights"] if str(w).replace(".", "").isdigit()][:3], "sizes": sizes,
+                        **({"note": note} if note else {}),
                         "tracking": r["tracking"], "case": r["case"], "lineHeight": r["lineHeight"],
                         "substitute": sub, "licence": licence(fam), "generic": generic_of(fam, sub), "status": "measured"})
     if not out and t.get("families"):
@@ -284,6 +310,16 @@ def describe_sig(kind, s):
     return json.dumps(s)
 
 
+def main_button(s):
+    """Sort key for button signatures: the main button first. It is chosen by size and position, never by how often a style
+    appears (small pills in a menu outnumber the one call to action): a visible fill or border, padded at the sides (8 px or
+    more), in the first screen when the capture says so, then the tallest and the widest padding."""
+    bare = not s.get("bg") and not s.get("border")
+    padded = (s.get("padX") or 0) >= 8
+    first = s.get("firstScreen")
+    return (bare, not padded, first is False, -(s.get("height") or 0), -(s.get("padX") or 0), -s.get("count", 0))
+
+
 def components(a):
     comps, c = [], a.get("components") or {}
     dep = a.get("depth") or {}
@@ -298,7 +334,7 @@ def components(a):
         comps.append({"name": "hard shadow", "rule": f"{h}: a solid offset copy with no blur", "values": {"shadow": h}, "status": "measured"})
     labels = {"button": "button", "link": "link in text", "chip": "label chip", "nav": "navigation link", "card": "card", "field": "field"}
     for kind in ("button", "link", "chip", "nav", "card", "field"):
-        sigs = sorted(c.get(kind) or [], key=lambda s: (kind == "button" and not s.get("bg") and not s.get("border"), -s.get("count", 0)))
+        sigs = sorted(c.get(kind) or [], key=main_button if kind == "button" else lambda s: -s.get("count", 0))
         for i, s in enumerate(sigs[:2]):
             bare = kind == "button" and not s.get("bg") and not s.get("border")
             name = ("text button" if bare else labels[kind]) + ("" if i == 0 or bare else " (second style)")
@@ -520,9 +556,9 @@ def variables(ix):
     b = next(iter(dep.get("borders") or {}), None)
     if b:
         V["--ti-border-width"] = b.split()[0]
-    border = next((c["hex"] for c in ix["colors"] if any("border" in j for j in c["jobs"])), None)
+    border = next((c for c in ix["colors"] if any("border" in j for j in c["jobs"])), None)
     if border:
-        V["--ti-color-border"] = border
+        V["--ti-color-border"] = with_alpha(border["hex"], border.get("alpha"))
     for i, s in enumerate((dep.get("hard") or [])[:2]):
         V[f"--ti-shadow-hard{'' if i == 0 else '-2'}"] = s.replace(" (drawn with boxes)", "")
     minor = dep.get("hint") in ("borders", "hard-offset")  # a stray soft shadow on a look made of lines is recorded, never the default
@@ -568,8 +604,13 @@ def draft(scan, iid, tag="inspiration", picture=None, source_kind=None):
           "unsure": [f"{k}: {v['confidence']} confidence ({v.get('basis') or ''})" for k, v in (a.get("summary") or {}).items()
                      if v.get("confidence") in ("low", "none")],
           "measured": {k: a.get(k) for k in ("radius", "depth", "space", "air", "blankRows", "whitespace", "layout", "surfaces") if a.get(k) is not None}}
+    if a.get("bodySize"):
+        ix["bodySize"] = a["bodySize"]  # what `use` carries to raw.baseSize
+    ix["unsure"] += [t["note"] for t in types if t.get("note")]
+    if (a.get("surfaces") or {}).get("groundBasis"):
+        ix["unsure"].append("ground: " + a["surfaces"]["groundBasis"] + "; the surface people see is used as the ground")
     if a.get("method") == "estimated":
-        ix["unsure"].insert(0, "everything here was read from a screenshot: sizes, radii and fonts are estimates; motion is unknown")
+        ix["unsure"].insert(0,"everything here was read from a screenshot: sizes, radii and fonts are estimates; motion is unknown")
     ix["variables"] = variables(ix)
     return ix
 
@@ -733,13 +774,13 @@ def render_md(ix):
          "## The picture", "", (f"{pic['text']} *({mark(pic['status'])})*" if pic.get("text") else "*Not written yet: one line, a picture rather than adjectives.*"), "",
          "## Principles", ""]
     for i, p in enumerate(kept, 1):
-        L.append(f"{i}. **{p['name']}.** {p['fact']} *({mark(p['status'])})*. Why: {p['why']} *({mark(p['whyStatus'])})*")
+        L.append(f"{i}. **{p['name']}.** {p['fact']} *({mark(p['status'])})*. Why: {p['why'] or 'not written yet'} *({mark(p['whyStatus'])})*")
     dropped = [p["name"] for p in ix["principles"] if not p.get("keep")]
     if dropped:
         L += ["", "Also found, not kept: " + "; ".join(dropped) + f". (`taste_index.py set {ix['id']} principles` numbers them all.)"]
     L += ["", "## Colour", "", "| Swatch | Variable | Job | Page area | Of the text | |", "|---|---|---|---|---|---|"]
     for c in ix["colors"]:
-        L.append(f"| `{c['hex']}` {c['name']} | `{c['var']}` | {'; '.join(c['jobs'])} | {pct(c['area'], 1)} | {pct(c['text'], 1)} | {mark(c['status'])} |")
+        L.append(f"| `{c['hex']}` {c['name']}{' at ' + pct(c['alpha']) + ' opacity' if c.get('alpha') is not None else ''} | `{c['var']}` | {'; '.join(c['jobs'])} | {pct(c['area'], 1)} | {pct(c['text'], 1)} | {mark(c['status'])} |")
     L += ["", "## Type", "", "| Role | Exact face | Free substitute | Licence | Weights | Sizes | Tracking | Case | Line height |", "|---|---|---|---|---|---|---|---|---|"]
     for t in ix["type"]:
         L.append(f"| {t['role']} | {t['family']} | {t['substitute'] or 'system'} | {t['licence']} | {', '.join(map(str, t['weights'])) or '-'} | "
@@ -820,10 +861,17 @@ def css_for(ix):
         "@keyframes ti-loop { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .15; } }",
         ".ti-loop { animation: ti-loop var(--ti-duration-loop, 2000ms) var(--ti-ease-loop, linear) infinite; }",
         "@media (prefers-reduced-motion: reduce) { .ti-loop { animation: none; } .ti * { transition-duration: 0ms !important; } }"]
+    ink_hex = next((c["hex"] for c in ix["colors"] if any(j.startswith("ink") for j in c["jobs"])), None)
     for i, c in enumerate([c for c in ix["colors"] if any(j.startswith(("world", "ground")) for j in c["jobs"])], 1):
-        L_ = c["oklch"][0]
-        lines.append(f".ti-world-{i} {{ background: var({c['var']}); color: {'#ffffff' if L_ < 0.55 else ink}; }}")
+        lines.append(f".ti-world-{i} {{ background: var({c['var']}); color: {readable_on(c['hex'], ink_hex, ink)}; }}")
     return "\n".join(lines) + "\n"
+
+
+def readable_on(bg, ink_hex, ink_css):
+    """The measured ink where it reads on bg (4.5:1), else white or near-black, whichever reads."""
+    if ink_hex and css_scan.contrast(ink_hex, bg) >= 4.5:
+        return ink_css
+    return contrast_text(bg)
 
 
 def contrast_text(h):
@@ -856,7 +904,9 @@ def specimen(ix):
                           for i, c in enumerate(worlds, 1))
     pic = ix["picture"]
     link = next((c["values"] for c in ix["components"] if c.get("kind") == "link"), {})
-    link_bg = ' class="on-ink"' if link.get("color") and css_scan.oklch(link["color"])[0] > 0.6 else ""
+    ground = next((c["hex"] for c in ix["colors"] if any(j.startswith("ground") for j in c["jobs"])), "#ffffff")
+    link_hex = css_scan.hex_norm(link.get("color") or "")
+    link_bg = ' class="on-ink"' if link_hex and css_scan.contrast(link_hex, ground) < 3 else ""  # a link that would vanish on the ground
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Taste Index: {e(ix['id'])}</title>
@@ -871,9 +921,9 @@ def specimen(ix):
  .dim {{ opacity: .68; font-size: 13px; }}
  .notice {{ border: 1px solid currentColor; padding: 12px 14px; font-size: 14px; margin: 16px 0; }}
  .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }}
- .sw {{ margin: 0; }} .chip-swatch {{ height: 84px; display: flex; align-items: flex-end; padding: 8px; font: 13px ui-monospace, monospace; border: 1px solid rgba(0,0,0,.12); }}
- .sw figcaption {{ font-size: 13px; padding-top: 6px; }} .bar {{ height: 4px; background: rgba(0,0,0,.08); margin-top: 6px; }} .bar i {{ display: block; height: 4px; }}
- .type-row {{ padding: 16px 0; border-bottom: 1px solid rgba(0,0,0,.12); overflow-wrap: anywhere; }}
+ .sw {{ margin: 0; }} .chip-swatch {{ height: 84px; display: flex; align-items: flex-end; padding: 8px; font: 13px ui-monospace, monospace; border: 1px solid rgba(128,128,128,.35); }}
+ .sw figcaption {{ font-size: 13px; padding-top: 6px; }} .bar {{ height: 4px; background: rgba(128,128,128,.2); margin-top: 6px; }} .bar i {{ display: block; height: 4px; }}
+ .type-row {{ padding: 16px 0; border-bottom: 1px solid rgba(128,128,128,.35); overflow-wrap: anywhere; }}
  ol li, ul li {{ margin: 8px 0; }} table {{ border-collapse: collapse; font-size: 13px; }} td {{ padding: 4px 12px 4px 0; vertical-align: top; }}
  .row {{ display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }}
  pre {{ white-space: pre-wrap; font-size: 13px; }}
@@ -883,7 +933,7 @@ def specimen(ix):
 <h1 class="ti-display">{e(ix['id'])}</h1>
 <p style="font-size:20px;max-width:var(--ti-measure,680px)">{e(pic['text']) if pic.get('text') else '<i>The picture is not written yet.</i>'} <span class="dim">({mark(pic['status'])})</span></p>
 <div class="notice">{e(ix['notice'])}</div>
-<section><h2>Principles</h2><ol>{''.join(f"<li><b>{e(p['name'])}.</b> {e(p['fact'])} <span class='dim'>(measured)</span><br>Why: {e(p['why'])} <span class='dim'>({mark(p['whyStatus'])})</span></li>" for p in kept)}</ol></section>
+<section><h2>Principles</h2><ol>{''.join(f"<li><b>{e(p['name'])}.</b> {e(p['fact'])} <span class='dim'>({mark(p['status'])})</span><br>Why: {e(p['why'])} <span class='dim'>({mark(p['whyStatus'])})</span></li>" for p in kept)}</ol></section>
 <section><h2>Colour</h2><div class="grid">{sw}</div><div style="margin-top:16px">{worlds_html}</div></section>
 <section><h2>Type</h2>{types}</section>
 <section><h2>Components</h2><div class="row"><button class="ti-button">Button</button><span{link_bg}><a class="ti-link" href="#">A link in text</a></span>
@@ -905,7 +955,8 @@ def check(ix):
     errs, warns = [], []
     kept = [p for p in ix["principles"] if p.get("keep")]
     if not 5 <= len(kept) <= 7:
-        (errs if not kept else warns).append(f"{len(kept)} principle(s) kept: the index needs 5 to 7 (taste_index.py set {ix['id']} principle N --keep|--drop)")
+        (errs if not kept else warns).append(f"{len(kept)} principle(s) kept: the index needs 5 to 7 (taste_index.py set {ix['id']} principle N --keep|--drop, "
+                                               f"or principle add \"Short name\" \"what the pages show\")")
     for p in kept:
         if not p.get("why"):
             errs.append(f"principle '{p['name']}' has no why")
@@ -916,6 +967,13 @@ def check(ix):
             errs.append(f"colour {c['hex']} has no job or share")
     if not ix["colors"]:
         errs.append("no colours")
+    ground = next((c["hex"] for c in ix["colors"] if any(j.startswith("ground") for j in c["jobs"])), None)
+    ink = next((c["hex"] for c in ix["colors"] if any(j.startswith("ink") for j in c["jobs"])), None)
+    if ground and ink:
+        ratio = css_scan.contrast(ink, ground)
+        if ratio < 4.5:  # WCAG 2.2 SC 1.4.3: body text needs 4.5:1 against what is behind it
+            errs.append(f"the main text colour {ink} on the ground {ground} is {ratio:g}:1, under the 4.5:1 that body text needs "
+                        "(WCAG 2.2 SC 1.4.3). The ground is probably wrong: check which surface covers most of the page")
     for t in ix["type"]:
         if t["licence"] == "not known" and not t.get("substitute"):
             errs.append(f"{t['family']} has no free substitute")
@@ -974,10 +1032,13 @@ def cmd_draft(scan_path, iid, tag, picture, project):
         for q in old.get("principles") or []:
             if q.get("key") in fresh:
                 fresh[q["key"]]["why"], fresh[q["key"]]["keep"] = q.get("why") or fresh[q["key"]]["why"], q.get("keep", True)
+            if q.get("key") in fresh and q.get("status") == "inferred":  # rewritten by hand: keep the words
+                fresh[q["key"]].update(name=q["name"], fact=q["fact"], status="inferred")
+        ix["principles"] += [q for q in old.get("principles") or [] if str(q.get("key", "")).startswith("hand-")]  # added by hand
         ix["never"] += [n for n in old.get("never") or [] if n.get("status") == "inferred" and n not in ix["never"]]
         if (old.get("motion") or {}).get("feeling", {}).get("text") not in (None, ix["motion"]["feeling"]["text"]):
             ix["motion"]["feeling"] = old["motion"]["feeling"]
-        print(f"{iid} already existed: kept its picture, reasons, kept principles and hand-written Never items.")
+        print(f"{iid} already existed: kept its picture, reasons, kept principles, principles written by hand and hand-written Never items.")
     p.mkdir(parents=True, exist_ok=True)
     (p / "measured.json").write_text(json.dumps(scan, indent=1) + "\n", encoding="utf-8")
     dials = register(project, iid, p / "measured.json", tag)
@@ -994,6 +1055,8 @@ def cmd_draft(scan_path, iid, tag, picture, project):
     print(f"  {len(kept)} principle(s) kept of {len(ix['principles'])} found: " + "; ".join(x["name"] for x in kept))
     print("  dials (inspiration evidence for taste.py): " + ", ".join(f"{k} {v}" for k, v in ix["dials"].items())
           + ("" if (od_dir(project) / "state.json").exists() else "  (no design system here yet: they join the taste index at the first build after engine.py sketch)"))
+    if not eng:
+        print("  not registered as a reference, so its dials reach no taste index: " + NO_ENGINE)
     print("Now: look at the pages, write the picture, rewrite each why that is wrong, add inferred Never items, then build and check.")
     print("Notice to show the person when you present it: " + NOTICE)
 
@@ -1023,6 +1086,26 @@ def cmd_set(iid, field, rest, project, drop=None, keep=None, inferred=True):
     elif field == "why":
         p = _nth(ix["principles"], rest[0] if rest else None, "principle")
         p["why"], p["whyStatus"] = text, "inferred"
+    elif field == "principle" and rest and rest[0] == "add":  # written by hand from looking at the pages: inferred
+        name, fact = (rest[1:] + [None, None])[:2]
+        if not (name or "").strip():
+            sys.exit('Write the principle in quotes: set ID principle add "Short name" "What the pages show" (the second part is optional).')
+        kept = sum(1 for q in ix["principles"] if q.get("keep"))
+        n = 1 + sum(1 for q in ix["principles"] if str(q.get("key", "")).startswith("hand-"))
+        ix["principles"].append({"key": f"hand-{n}", "name": name.strip().rstrip("."), "fact": (fact or "judgement from looking at the pages").strip(),
+                                 "why": "", "status": "inferred", "whyStatus": "inferred", "keep": kept < 7})
+        num = len(ix["principles"])
+        print(f"added principle {num} (inferred)" + ("" if kept < 7 else ", not kept: 7 are kept already (drop one, then --keep this)")
+              + f". Give it a reason: taste_index.py set {iid} why {num} \"...\"")
+    elif field == "principle" and len(rest) >= 2 and rest[1] == "text":  # rewrite a principle's name and what it says
+        p = _nth(ix["principles"], rest[0], "principle")
+        name, fact = (rest[2:] + [None, None])[:2]
+        if not (name or "").strip():
+            sys.exit('Write the new text in quotes: set ID principle N text "Short name" ["What the pages show"].')
+        p["name"] = name.strip().rstrip(".")
+        if fact:
+            p["fact"] = fact.strip()
+        p["status"] = "inferred"  # rewritten by hand: judgement, no longer only what was measured
     elif field == "principle":
         p = _nth(ix["principles"], rest[0] if rest else None, "principle")
         p["keep"] = bool(keep) or not drop
@@ -1036,7 +1119,8 @@ def cmd_set(iid, field, rest, project, drop=None, keep=None, inferred=True):
     elif field == "feeling":
         ix["motion"]["feeling"] = {"text": text, "status": "inferred"}
     else:
-        sys.exit("set takes: picture, principles, why N, principle N --keep|--drop, never \"...\" | never --drop N, feeling")
+        sys.exit("set takes: picture, principles, why N, principle N --keep|--drop, principle add \"name\" [\"what it shows\"], "
+                 "principle N text \"name\" [\"what it shows\"], never \"...\" | never --drop N, feeling")
     save_index(project, ix)
     cmd_build(iid, project, quiet=True)
     print(f"updated {iid}: {field}")
@@ -1097,6 +1181,34 @@ def cmd_list(project):
         print("The system follows none yet. Ask the person which one (or none); never pick for them.")
 
 
+def not_carried(ix, acc, ground):
+    """What `use` cannot set on its own, each with the engine.py command that would (printed, never run: the person decides)."""
+    iid, out = ix["id"], []
+    ref = f"--set-by reference --source-ref {iid}"
+    btn = next((c["values"] for c in ix["components"] if c.get("kind") == "button" and (c["values"].get("bg"))), None)
+    if acc and not any("button" in j for j in acc["jobs"]):
+        where = acc["jobs"][0].split(": ", 1)[-1]
+        cmds = [f"engine.py set raw.focusColor \"{acc['hex']}\" {ref}"]
+        if btn and btn.get("bg") != acc["hex"]:
+            cmds.insert(0, f"engine.py set raw.primaryActionColor \"{btn['bg']}\" {ref}")
+        out.append(f"where the accent goes. The index shows {acc['hex']} only on {where}, but the engine fills primary buttons with the "
+                   f"brand colour" + (f"; the main button here is {btn['bg']}" if btn else "") + ". To match: " + "; ".join(cmds))
+    if ground:
+        y = css_scan.contrast(ground["hex"], "#000000") * 0.05 - 0.05  # relative luminance of the ground
+        if ground["oklch"][0] < 0.5:
+            bases = {"black": 0.0, "near-black": 0.0075, "charcoal": 0.0194, "dimmed": 0.026}  # engine.py DARK_BASES
+            pick = min(bases, key=lambda k: abs(bases[k] - y))
+            out.append(f"the exact ground {ground['hex']}: the engine builds its own dark surfaces. Closest: engine.py pick Q-color-21 {pick} {ref}")
+        else:
+            out.append(f"the exact ground {ground['hex']}: the engine builds its own neutral ramp. To tint it the same way: "
+                       f"engine.py set raw.neutralBase \"{ground['hex']}\" {ref}")
+    if btn and btn.get("radius") is not None:
+        r = "full" if btn["radius"] == "full" else f"{btn['radius']} px"
+        out.append(f"the main button's shape ({r} corners, {btn.get('height')} px tall): the Roundness and Density dials set it; "
+                   f"to keep the exact corner: engine.py set overrides.radius.control {btn['radius']} {ref}")
+    return out
+
+
 def cmd_use(iid, fonts, project):
     """The person chose this index: the system follows it. Its dials, its accent as the brand colour and its fonts (exact names or
     the free substitutes, as they chose) are recorded with set_by reference and the index as the source."""
@@ -1106,8 +1218,10 @@ def cmd_use(iid, fonts, project):
     ix = load_index(project, iid)
     eng = engine()
     d = od_dir(project)
-    if not eng or not (d / "state.json").exists():
-        sys.exit("No design system here yet: run engine.py sketch first, then use the index.")
+    if not eng:
+        sys.exit(NO_ENGINE)
+    if not (d / "state.json").exists():
+        sys.exit(f"No design system in {d} yet: run engine.py sketch first, then use the index.")
     applied, skipped = [], []
 
     def put(path, value, why):
@@ -1130,6 +1244,15 @@ def cmd_use(iid, fonts, project):
         name = t["family"] if fonts == "exact" else t["substitute"]
         value = [name, t["substitute"]] if fonts == "exact" and t["substitute"] and t["substitute"] != name else name
         put(path, value, f"{t['role']} face of taste index {iid} ({'exact name, never shipped' if fonts == 'exact' else 'free substitute'})")
+    ground = next((c for c in ix["colors"] if any(j.startswith("ground") for j in c["jobs"])), None)
+    if ground:  # the theme the look opens in: a near-black ground is a dark look, whatever the body element says
+        dark = ground["oklch"][0] < 0.5
+        if dark:
+            put("raw.flags.darkMode", True, f"taste index {iid}: the ground {ground['hex']} is dark ({pct(ground['area'])} of the page)")
+        put("raw.defaultTheme", "dark" if dark else "light", f"taste index {iid}: the ground {ground['hex']} covers {pct(ground['area'])} of the page")
+    body = ix.get("bodySize") or next((t["sizes"][0] for t in ix["type"] if t["from"] == "body" and t["sizes"]), None)
+    if body:
+        put("raw.baseSize", int(round(float(body))), f"taste index {iid}: running text is {float(body):g} px (measured)")
     state = eng.merge_defaults(eng.read_json(str(d / "state.json")))
     state["tasteIndex"] = {"follows": iid, "fonts": fonts, "date": datetime.date.today().isoformat(), "set_by": "chosen",
                            "file": f"opendesigner/taste-indexes/{iid}/TASTE-INDEX.md"}
@@ -1137,6 +1260,8 @@ def cmd_use(iid, fonts, project):
     print(f"The system now follows taste index {iid} ({len(applied)} value(s) recorded from it; fonts: {fonts}).")
     for s_ in skipped:
         print("  not changed: " + s_)
+    for line in not_carried(ix, acc, ground):
+        print("  not carried: " + line)
     print("Run engine.py build to regenerate the system. DESIGN.md will point every agent at the index.")
     print("Remind the person: " + NOTICE)
 

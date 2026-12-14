@@ -11,7 +11,7 @@ metadata:
 # OpenDesigner
 
 ## Binding rules
-They hold in every round, after a context reset and in a new session. `engine.py` is `<skill>/scripts/engine.py`, in this skill's folder.
+They hold in every round, after a context reset and in a new session. `engine.py` is `<skill>/scripts/engine.py`.
 1. **Tokens only.** Every colour, size, space, radius, shadow and duration comes from `opendesigner/tokens/` or `opendesigner/build/`. A value the system lacks becomes `engine.py set <path> <value> --why "..."`, never a literal. Never add `od-ignore` to make `review` pass: an exception is the person's to grant, so ask first.
 2. **One question per call.** One per message. A question tool call (AskUserQuestion) holds exactly one entry in `questions`, though the tool takes four. When the engine or your plan has several things to ask (a feel word, research, the hand-off), ask the first; the rest wait for its answer. The log question is the only question in the first message, on its last line. It never replaces what they asked for: answer or do that first.
 3. **Show every round without being asked:** screenshots at desktop and phone, or an artifact, before and after, with each check and its result. Never only a local link.
@@ -31,7 +31,7 @@ Take facts from `references/`, not from memory. Use `scripts/engine.py` for all 
 
 ## Guardrails
 Read `references/guardrails.md` before writing files or reading a reference. Its hard rules:
-- Never copy another brand's identity. A color the person names as another company's ("their exact purple") is a reference, not the person's brand: never pass it to `sketch --brand`. Offer a Taste Index of that look instead (`opendesigner-extract`): it keeps the exact colours and font names, with a notice that what they keep is their responsibility, and their system follows it only if they choose. Or offer a hue in the same family, labelled as a suggestion. Logos, names, imagery and copy are never copied (`references/guardrails.md` section 1).
+- Never copy another brand's identity. A color the person names as another company's ("their exact purple") is a reference, not their brand: never pass it to `sketch --brand`. Offer a Taste Index of that look (`opendesigner-extract`): it keeps the exact colours and font names, with a notice that what they keep is their responsibility, and their system follows it only if they choose. Or offer a same-family hue, labelled as a suggestion. Logos, names, imagery and copy are never copied (`references/guardrails.md` section 1).
 - Never invent owner inputs, licences or brand facts. Mark guesses `assumed`.
 - Accessibility floors stay locked unless the person raises them.
 - Standards stay locked unless the person explicitly asks to change one.
@@ -43,7 +43,7 @@ Read `references/guardrails.md` before writing files or reading a reference. Its
 |---|---|
 | A new design system, tokens, theme, UI kit, DESIGN.md, "make my app look good" | This skill |
 | The repo already has `opendesigner/state.json` or an OpenDesigner DESIGN.md | **opendesigner-extend** |
-| They share a website, screenshot, Figma file, repo CSS or brand book to learn from | **opendesigner-extract**, then `engine.py adapt` |
+| They share a site, screenshot, Figma file, CSS or brand book to learn from, or a look they love ("make my app look like <site>", "copy this site's style") | **opendesigner-extract**, then `engine.py adapt`, or a Taste Index (its section 7; Guardrails) |
 | Their product is already built and they want it to look better ("make it look professional", "it looks messy") | **Audit before changing anything:** `engine.py audit-page`, then the fast path in `references/audit.md`. **opendesigner-extract** on the code, **opendesigner-review** on the rendered pages, the findings shown on the page (`review.py compare`), then the smallest change that fixes the most, on one page first |
 | They want it in Figma, Paper, Tailwind, iOS or Android | **opendesigner-export** |
 | They want illustrations, or the app "more visual" (empty states, onboarding, errors, hero) | **opendesigner-illustrate** |
@@ -80,7 +80,7 @@ Read at the start: `references/rules.md` (how to talk), `references/zoom.md` (th
 Details are in `references/zoom.md`.
 - **Level 0, sketch:** up to 5 questions, one per message, fewer when their words already answer some. Then `engine.py sketch ...` records the answers and builds a complete first version. Show the first result: a plain line on what they got, the overview (`opendesigner/overview.html`), and one clear next step (`zoom.md`, "The first result").
 - **People in a hurry** ("just pick") get the sketch with `--delegated` and no optional questions. People who talk in plain words get fewer questions (`zoom.md`).
-- **Around the levels** (`zoom.md`, "Around the levels"): user research right after the first result (`references/research.md`: one yes, then you run it with web search, a browser or `/last30days`, and `engine.py research add`; with none of them, write the plan and say so, never findings you did not read), the taste poll, the taste index, the project's three directions, and style directions from the option gallery (`engine.py show option-gallery --json`; the `engine.py style` catalogue only when they want more). Never name a style direction without its fit.
+- **Around the levels** (`zoom.md`, "Around the levels"): user research right after the first result (`references/research.md`: one yes, then you run it with web search, a browser or `/last30days`, and `engine.py research add`; with none of them, write the plan and say so, never findings you did not read), the taste poll, `taste.py index`, the project's three directions, and style directions from the option gallery (`engine.py show option-gallery --json`; the `engine.py style` catalogue only when they want more). Never name a style direction without its fit.
 - **Level 1, broad:** one short screen per foundation.
 - **Level 2, defined, and level 3, detailed:** one area at a time, only if the person wants it.
 - **Skip what a standard settles:** a question marked **Settled by: STD-...** is skipped like a **Planned** one, and an option marked **(breaks STD-...)** is never recommended (`rules.md` section 6).
@@ -104,17 +104,17 @@ Use the best surface the host supports, and say which one you use. Never block o
 
 **Something new gets three seeds.** When they ask for something new (a new colour, look or direction), show three that differ, each labelled as a starting point, and let them pick. Never pick one silently.
 
-Show the overview (`opendesigner/overview.html`) after the sketch and after each zoom, and fill a template only with real values (`engine.py show <template>`). What the overview holds, the templates, the Design System artifact and **Copy my choice**: `references/visuals.md`.
+Show the overview after the sketch and after each zoom, and fill a template only with real values (`engine.py show <template>`). What the overview holds, the templates, the Design System artifact and **Copy my choice**: `references/visuals.md`.
 
 ## The engine
 Every command and its flags: `references/engine.md`. The ones most sessions use: `status`, `detect`, `init`, `sketch`, `pick` and `set` (with `--set-by`: your own pick is never `chosen`; `chosen` needs `--quote` with their words), `build`, `review`, `feedback`, `handoff`, `guard` and `version`.
 
-After every change, run `build` before showing results, so the exports, overview and preview are never stale. Fix every error first. The report cites the rule it applied. When `pick` or `set` says an answer changes no tokens, it is still saved (as a DESIGN.md rule or a PRODUCT.md fact). Tell the person so, in a few words.
+After every change, run `build` before showing results, so the exports, overview and preview are never stale. Fix every error first. When `pick` or `set` says an answer changes no tokens, it is still saved (as a DESIGN.md rule or a PRODUCT.md fact). Tell the person so, in a few words.
 
 At the start of work on an existing system, run `engine.py version`, and say in one line when the system is older or newer than this copy (`references/engine.md`, "Versions").
 
 ## The journey log (only after a yes)
-The journey log is a private diary of the person's steps, kept in their project files. It shows where the questions slow people down. `rules.md` section 11 says what to log and when. Its commands are in `references/engine.md`.
+The journey log is a private diary of the person's steps, kept in their project files, showing where the questions slow people down. `rules.md` section 11 says what to log and when. Its commands are in `references/engine.md`.
 - Never mention the log in normal messages. Never log before a clear yes.
 - Help and frustration belong to the step that caused them. Sharing an anonymous report is a separate yes, asked once, at the end of the first session (`rules.md` section 11).
 
@@ -142,7 +142,7 @@ Once the system exists, people ask for pages, and then for changes to them. Foll
   A work tool used all day earns its look from real data shown well (`quality.md`, end of section 2).
 
 ## Designer hooks
-Some assets need a person to make them, such as a logo, app icon, illustration, photos, a brand typeface or exact brand colors. `references/hooks.md` lists them all. It says when to ask, what to accept and how to record it. When they have no illustrations and want open-library art, hand off to **opendesigner-illustrate**: it finds, ranks, recolors and applies art with a licence ledger.
+Some assets need a person to make them, such as a logo, app icon, illustration, photos, a brand typeface or exact brand colors. `references/hooks.md` lists them: when to ask, what to accept, how to record it. When they have no illustrations and want open-library art, hand off to **opendesigner-illustrate**: it finds, ranks, recolors and applies art with a licence ledger.
 
 When they name a brand font, ask where its licence lets them use it and record it as `hooks.md` says (H-type, "Brand font licence, per platform"). Never guess a licence.
 

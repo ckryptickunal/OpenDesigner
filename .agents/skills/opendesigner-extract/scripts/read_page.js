@@ -51,7 +51,9 @@
     if ((first.endsWith('%') && v >= 50) || px >= 999 || (px > 0 && side > 0 && px >= side / 2 - 0.5)) return 'full';
     return Math.round(px);
   };
-  const bump = (o, k, n = 1) => { if (k !== '' && k != null) o[k] = (o[k] || 0) + n; };
+  // a colour as #rrggbb, or #rrggbbaa when it is see-through (a faint white border stays faint, never solid #ffffff)
+  const hexA = c => c.a != null && c.a < 0.995 ? c.hex + Math.max(0, Math.min(255, Math.round(c.a * 255))).toString(16).padStart(2, '0') : c.hex;
+  const bump = (o, k, n = 1) =>{ if (k !== '' && k != null) o[k] = (o[k] || 0) + n; };
   const bumpIn = (o, group, k, n = 1) => { if (k === '' || k == null) return; (o[group] = o[group] || {}); bump(o[group], k, n); };
   const solid = c => c && c.a >= 0.5;
   const shadowVisible = sh => splitTop(sh === 'none' ? '' : sh).some(l => { // any outer layer with color and size
@@ -127,7 +129,7 @@
       if (d.border && d.border.w > 0 && d.border.a > 0) {
         bump(V.colors, d.border.hex);
         bump(V.borders, Math.round(d.border.w * 2) / 2 + 'px' + (d.border.pseudo ? ' drawn' : ''));
-        bump(V.borderColors, d.border.hex);
+        bump(V.borderColors, hexA(d.border));
       }
       for (const v of d.spacing || []) { const n = Math.round(v); if (n > 0 && n <= 160) bump(V.spacing, n); }
       const r = radiusValue(d.radius, d.w, d.h);
@@ -200,7 +202,9 @@
     return splitTop(s).map(p => p.replace(/(^|[\s>+~(])\u0000/g, '$1*').replace(/\u0000/g, '').replace(/\*(?=[\w.#[:])/g, '').trim() || '*');
   };
 
-  const api = { noiseText, stateFree, splitTop, toMs, parseRgb, radiusValue, shadowVisible, textRole, radiusRole, collect, motionLayers, caseOf, voiceOf };
+  // a border as "1px #rrggbb", or "1px #rrggbbaa" when it is see-through
+  const edge = d => d.border && d.border.w > 0 && d.border.a > 0 ? `${d.border.w}px ${hexA(d.border)}` : null;
+  const api = { noiseText, stateFree, splitTop, toMs, parseRgb, radiusValue, hexA, edge, shadowVisible, textRole, radiusRole, collect, motionLayers, caseOf, voiceOf };
   if (typeof document === 'undefined' || typeof window === 'undefined') {
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     return api;
@@ -450,7 +454,7 @@
           && yb.top >= bb.bottom - 2 && yb.height >= 2 * bb.height && Math.abs(lum(barBg) - lum(bodyBg)) >= 0.3) {
         const db = describe(bar), w = db.border && db.border.w > 0 ? db.border : describe(body).border;
         bump(patterns.windows, JSON.stringify({ bar: barBg.hex, barHeight: Math.round(bb.height), body: bodyBg.hex,
-          border: w && w.w > 0 ? `${Math.round(w.w)}px ${w.hex}` : null, radius: radiusValue(cs(e).borderTopLeftRadius, pb.width, pb.height) || 0 }));
+          border: w && w.w > 0 ? `${Math.round(w.w)}px ${hexA(w)}` : null, radius: radiusValue(cs(e).borderTopLeftRadius, pb.width, pb.height) || 0 }));
       }
     }
   }
@@ -458,12 +462,13 @@
   // ---------- components, by signature ----------
   const components = {};
   const sig = (group, o) => bumpIn(components, group, JSON.stringify(o));
-  const edge = d => d.border && d.border.w > 0 && d.border.a > 0 ? `${d.border.w}px ${d.border.hex}` : null;
   els.forEach((e, i) => {
     const d = descs[i], s = cs(e), r = radiusValue(d.radius, d.w, d.h);
     const face = { family: d.fontFamily, size: Math.round(d.fontSize), weight: d.fontWeight, case: d.transform, tracking: d.tracking };
+    // firstScreen: the button is in the first screen of the page, where the main action usually sits
     if (d.buttonLike) sig('button', { bg: solid(d.bg) ? d.bg.hex : null, text: d.color && d.color.hex, border: edge(d), radius: r,
-      height: Math.round(d.h), padX: Math.round(parseFloat(s.paddingLeft)), ...face });
+      height: Math.round(d.h), padX: Math.round(parseFloat(s.paddingLeft)), ...face,
+      firstScreen: e.getBoundingClientRect().top + sy < window.innerHeight });
     else if (d.link && d.own > 0 && d.prose) sig('link', { color: d.color && d.color.hex, underline: /underline/.test(s.textDecorationLine), weight: d.fontWeight });
     else if (d.formField) sig('field', { bg: solid(d.bg) ? d.bg.hex : null, border: edge(d), radius: r, height: Math.round(d.h) });
     else if (d.own > 0 && solid(d.bg) && d.h <= 30 && d.w <= 260 && !d.media) sig('chip', { bg: d.bg.hex, text: d.color && d.color.hex, radius: r, ...face });
