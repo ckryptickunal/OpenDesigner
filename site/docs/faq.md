@@ -174,6 +174,6 @@ You don't have to trust them. You can check them. They rest on more than 500 Dec
 
 ### How early is it, and how do I report a problem?
 
-Early. Version 0.3.1 came out on 11 November 2026, six days after the first tagged release, and no watched user trials have happened. The evidence so far is the engine's tests, three worked examples, usability tests role-played by AI testers, and the stress test above.
+Early. Version 0.3.2 came out on 14 December 2026; the first tagged release was 0.2.0, on 5 November, and no watched user trials have happened. The evidence so far is the engine's tests, three worked examples, usability tests role-played by AI testers, and the stress test above.
 
 To report a problem, tell your AI what went wrong. It saves a note in your project with a ready-to-file GitHub link, or you can [open an issue](https://github.com/ckryptickunal/OpenDesigner/issues/new/choose) directly. Nothing is posted unless you submit it.

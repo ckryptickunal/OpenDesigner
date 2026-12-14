@@ -4,7 +4,7 @@ description: Creates or sets up a design system (tokens, theme, colours, fonts, 
 license: MIT
 compatibility: Python 3.10+ for scripts (standard library only, no network). Works in text-only hosts; visual steps use HTML templates when the host can show them.
 metadata:
-  version: "0.3.1"
+  version: "0.3.2"
   homepage: "https://github.com/ckryptickunal/OpenDesigner"
 ---
 

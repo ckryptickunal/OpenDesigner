@@ -4,7 +4,7 @@ description: Optional. An assistant's answers show a part of the person's own sy
 license: MIT
 compatibility: Python 3.10+ (standard library, no network) for scope, catalog, prompt, validate and text. The renderer is plain JavaScript in any browser. The audit needs Playwright for Python, which the skill never installs. Needs the opendesigner skill beside it (the library and slots.py).
 metadata:
-  version: "0.3.1"
+  version: "0.3.2"
   homepage: "https://github.com/ckryptickunal/OpenDesigner"
 ---
 
