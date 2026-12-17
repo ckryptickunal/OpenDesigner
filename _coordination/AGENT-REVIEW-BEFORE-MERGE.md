@@ -44,7 +44,7 @@ The journey command above may need to be run as `python3 -m unittest test_journe
    - Skill copies under `.agents/skills` or `.claude/skills` differ from `skills/`.
    - The illustration order test passes when "AI tools" is placed before "open sets".
 4. Static security check, again, on the combined diff against `origin/main`: no new dependencies, no `pull_request_target`, no obfuscated payloads, no unexpected network calls. The earlier pass found none. Confirm the combined diff still has none.
-5. Do not treat empty GitHub Actions as a pass. Actions is off for this account. Local tests are the evidence.
+5. A pending or missing GitHub Actions run is not a pass. Wait for `ci.yml` to finish green (`gh pr checks`), and run the local tests too.
 6. Write the result at the bottom of this file: date, commands run, pass or fail, and anything you refused to merge. Then, and only then, the maintainer may merge the single pull request.
 
 ## Do not do this during review

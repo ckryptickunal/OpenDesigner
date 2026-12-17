@@ -155,7 +155,7 @@ New to the repo? You only need `skills/` or a zip from above. Everything else he
 ## Status
 
 - Version 0.3.2, 14 December 2026. The first tagged release was 0.2.0, on 5 November. One maintainer.
-- Engine tests pass locally. No CI runs, and no watched user trials yet.
+- Every push and pull request runs the checks on GitHub Actions. No watched user trials yet.
 - Next: choices you can click inside your AI tool ([#20](https://github.com/ckryptickunal/OpenDesigner/issues/20)).
 
 [Changelog](CHANGELOG.md) · [How it works](docs/HOW-IT-WORKS.md) · [Research behind the defaults](docs/RESEARCH.md) · [Showcase](https://opendesigner.dev/showcase/)

@@ -195,4 +195,4 @@ Every standard change is recorded in the decision log. See [For enterprise desig
 - The same `state.json` gives the same tokens.
 - `engine.py version` shows this copy's release and whether the system here was made with an older or newer one. It never checks online.
 - When `set` or `pick` changes no tokens, the answer is still saved, as a `DESIGN.md` rule or a `PRODUCT.md` fact. The engine says so.
-- The engine has more than 200 tests, which pass on the maintainer's computer. No CI runs are recorded yet.
+- The engine has more than 200 tests, and every push and pull request runs them on GitHub Actions.

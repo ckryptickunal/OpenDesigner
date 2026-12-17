@@ -113,7 +113,7 @@ For a Cursor rule file and a `CLAUDE.md` line that point at `DESIGN.md`, see [A 
 
 ## About the engine
 
-The engine is one Python file that needs Python 3.10 or newer. It uses only the standard library and makes no network calls, and the same `state.json` gives the same tokens. Every build checks every text, border, icon and focus-ring color pair the tokens promise, in light and dark mode, including text on hover and pressed fills; a failing pair stops the build. It has more than 200 tests, which pass on the maintainer's computer. No CI runs are recorded yet.
+The engine is one Python file that needs Python 3.10 or newer. It uses only the standard library and makes no network calls, and the same `state.json` gives the same tokens. Every build checks every text, border, icon and focus-ring color pair the tokens promise, in light and dark mode, including text on hover and pressed fills; a failing pair stops the build. It has more than 200 tests, and every push and pull request runs them on GitHub Actions.
 
 ## Not yet
 

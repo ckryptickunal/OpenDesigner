@@ -8,8 +8,8 @@
     python3 site/autodeploy.py --uninstall  stop it
 
 Why a Mac and not the cloud (owner, 2026-10-23: deploy on every push):
-- GitHub Actions is disabled for the owner's account. GitHub answers "Actions has been disabled for this user", so no
-  workflow runs, including ci.yml.
+- GitHub Actions was disabled for the owner's account until December 2026, when this job was set up. It now runs ci.yml,
+  but a runner has none of the files below.
 - Vercel's own Git build can't make the site. The build needs Python with Playwright, the full git history (the
   changelog) and files git doesn't hold: showcase screenshots and the font and card caches. A Git build once served 404 on
   every path (2026-10-22), so the project's Ignored Build Step stays `exit 0`.
