@@ -1144,7 +1144,7 @@ def overview_shot():
     return (f'<figure class="shot staged">{st}<figcaption>A real overview page: what you chose, what is still a default, and what only you can give, '
             f'like a logo. Photo: {credit} on Unsplash.</figcaption></figure>')
 STATUS = ["The repository was created on 2026-09-23. It is early, and one person maintains it.",
-          release_line() + " The engine's tests pass on the maintainer's computer; no CI runs are recorded yet.",
+          release_line() + " Every push and pull request runs the checks on GitHub Actions.",
           "No watched user trials have happened yet. The usability tests so far were role-played by AI testers, and a recorded run in every AI tool is still on the list.",
           'AI agents built the showcase through the process, and weak pieces were rebuilt after review. <a href="/showcase/">See them</a>, with the findings.']
 

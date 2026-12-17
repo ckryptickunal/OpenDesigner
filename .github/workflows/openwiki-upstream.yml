@@ -56,5 +56,5 @@ jobs:
           if gh issue list --state open --search "$title in:title" --json number --jq '.[0].number' | grep -q .; then
             echo "issue already open"
           else
-            gh issue create --title "$title" --body "$body" --label "area: tooling" || gh issue create --title "$title" --body "$body"
+            gh issue create --title "$title" --body "$body"
           fi

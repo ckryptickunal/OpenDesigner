@@ -8,8 +8,8 @@
   python3 tools/star_chart.py --uninstall     stop that
   python3 tools/star_chart.py --status        the job, the last run, the chart's count and GitHub's
 
-Why not a hosted chart: star-history.com and GitHub's image proxy both cache for 24 hours, and GitHub Actions does not run
-on this account. A file in the repo shows on GitHub within about 5 minutes of a push. Needs the GitHub CLI, signed in.
+Why not a hosted chart: star-history.com and GitHub's image proxy both cache for 24 hours, and GitHub Actions did not run
+on this account when this was set up. A file in the repo shows on GitHub within about 5 minutes of a push. Needs the GitHub CLI, signed in.
 """
 import datetime as dt
 import json
