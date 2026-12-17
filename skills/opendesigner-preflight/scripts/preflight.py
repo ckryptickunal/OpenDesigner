@@ -913,10 +913,10 @@ def check_public(folder: Path, src=()) -> Report:
             if m:
                 line = text.count("\n", 0, m.start()) + 1
                 leaks.append(f"{rel} (line {line}: {m.group(0)}...)")
-    for leak in leaks:
+    for leak in sorted(leaks):
         r.err(f"A served file shows a local path: {leak}. Anyone can read it; remove the file or the path")
     if pickers:
-        r.warn(f"The variant picker ships to visitors: {', '.join(pickers[:5])}. It is for review copies only "
+        r.warn(f"The variant picker ships to visitors: {', '.join(sorted(pickers)[:5])}. It is for review copies only "
                "(STD-process-review-taste-41): build the chosen variant without it, and keep the picker on the review copy")
     scripts, media, pages, other, media_bytes = [], [], [], [], 0
     for p in served:
