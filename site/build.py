@@ -2129,6 +2129,8 @@ LLMS_QUESTIONS = [
     ("Skeleton loader or spinner: which should I use, and which states does every screen need?", ["/docs/states/"], "/docs/states/"),
     ("How do I research users and stakeholders before I design?", ["/docs/research/", "/docs/engine/"], "/docs/research/"),
     ("How does it compare with UI UX Pro Max, a shadcn theme generator or Figma's AI tools?", ["/docs/faq/", "/docs/ai-design-system-generator/"]),
+    ("What is the DTCG design tokens format, and which tools export it?", ["/docs/design-tokens/", "/docs/export/"]),
+    ("Style Dictionary vs Tokens Studio vs an AI design token generator: which do I need?", ["/docs/faq/", "/docs/engineers/"]),
     ("How do I get my site cited by ChatGPT and Perplexity?", ["/docs/search/"]),
     ("How do I make sure my AI-generated UI meets WCAG 2.2 AA contrast?", ["/docs/accessibility/", "/docs/design-tokens-for-claude-code/"]),
 ]
