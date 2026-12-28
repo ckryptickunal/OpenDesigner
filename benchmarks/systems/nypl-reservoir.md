@@ -31,6 +31,8 @@ _Lane L09 teardown. Checked on 2026-09-25 against the pinned Reservoir source an
 
 ## Version notes and disagreements
 
+**2026-12-28:** 4.5.1, the version this page records, is no longer npm's latest. That is 4.6.3, published 2026-12-18 and not deprecated (`https://registry.npmjs.org/@nypl/design-system-react-components`). The values here were not re-checked against it.
+
 In the typography source, both desktop and mobile `buttonLarge` are `1rem`, but their inline comments say `26px`. Use the executable `1rem` value (16px at the assumed root), not that comment. The historical v2/v4 weight conflict is explicitly documented in the same source; do not recommend `!important` as a general design-token convention. [S-L09-790]
 
 ## Builder takeaways

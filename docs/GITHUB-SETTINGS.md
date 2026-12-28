@@ -3,12 +3,13 @@
 Everything here is for the maintainer to apply. GitHub's search reads the repository name, the About description and the topics, so these are worth getting right.
 
 **Status on 2026-09-24 (checked with the GitHub API):**
-- The repository is public. It had 0 stars [S-V1b-001], 1 star on 2026-10-15, 59 stars and 4 forks on 2026-11-02, and 72 stars and 4 forks on 2026-11-05 (`gh repo view`).
+- The repository is public. It had 0 stars [S-V1b-001], 1 star on 2026-10-15, 59 stars and 4 forks on 2026-11-02, 72 stars and 4 forks on 2026-11-05, and 255 stars and 25 forks on 2026-12-28 (`gh repo view`).
 - Applied on 2026-09-23: the About description, the 20 topics, Discussions on, wiki and projects off, the 22 labels, and the 21 seed issues.
 - Still to do: private vulnerability reporting, secret scanning, push protection and Dependabot alerts (all off). The merge settings and the `main` ruleset are not applied yet either.
 - Update on 2026-10-13 (checked with the GitHub API): the ruleset "Protect main" is applied, so `main` cannot be deleted or force-pushed (see [Protect main](#protect-main)). Private vulnerability reporting is on. Secret scanning, push protection and Dependabot alerts are still off, the merge settings are still not applied, and CI has still never run (0 workflow runs).
 - GitHub Actions was disabled at the account level, so CI never ran until December 2026, when GitHub Support turned it back on. Update on 2026-12-17: `ci.yml` runs on every push to `main` and every pull request, and `openwiki-upstream.yml` weekly. GitHub Pages was turned off: nothing used it (the site is opendesigner.dev, on Vercel), and its Jekyll build of the whole repository failed on every push.
-- Update on 2026-10-15: a new About description, new topics and a new social preview are proposed below, to match the website. The homepage is already https://opendesigner.vercel.app (`gh repo view`). The description and topics are not applied yet; the social preview needs a manual upload.
+- Update on 2026-10-15: a new About description, new topics and a new social preview are proposed below, to match the website. The homepage is already https://opendesigner.vercel.app (`gh repo view`). The social preview needs a manual upload.
+- Update on 2026-12-28 (checked with the GitHub API): the About description and the homepage https://opendesigner.dev are applied. The live topics match the list below, except that `vibe-coding` is there in place of `tailwind`. Secret scanning, push protection and Dependabot alerts are still off, and the merge settings are still not applied. Every CI run on `main` has passed since its time limit was raised on 2026-12-17, so the CI check can now be required (see [Protect main](#protect-main)).
 
 All commands use the [GitHub CLI](https://cli.github.com/) and assume:
 
@@ -130,7 +131,7 @@ JSON
 
 To see it, open **Settings > Rules > Rulesets** on GitHub, or run `gh api "repos/$REPO/rulesets"`. To rewrite history on purpose (for example to purge a secret), set the ruleset to Disabled there, do the work, and set it back to Active.
 
-**Still to do, after the first green CI run:** require the CI check on `main`. CI can't run until GitHub Actions is turned back on (see the status above). Take the ruleset's id from `gh api "repos/$REPO/rulesets"`, then:
+**Still to do:** require the CI check on `main`. CI has been green there since 2026-12-17, so this can be done now. Take the ruleset's id from `gh api "repos/$REPO/rulesets"`, then:
 
 ```bash
 gh api -X PUT "repos/$REPO/rulesets/<id>" --input - <<'JSON'

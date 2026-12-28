@@ -29,6 +29,8 @@ _Lane L09 teardown. Checked on 2026-09-25; moved to the current package on 2026-
 
 ## Version notes and interpretation
 
+**2026-12-28:** 1.6.0, the version this page records, is no longer npm's latest. That is 1.8.0, published 2026-12-16 and not deprecated (`https://registry.npmjs.org/@gcds-core/tokens`). The values here were not re-checked against it.
+
 The package moved from `@cdssnc/gcds-tokens` (deprecated; last release 2.14.0) to `@gcds-core/tokens`. Type, spacing, radius and border values are identical in 2.14.0 and 1.6.0. Five colors changed: secondary text `#43474e` to `#595959`, light background `#f1f2f3` to `#f2f2f2`, link default `#284162` to `#1f497a`, link hover and focus `#0535d2` to `#1354ec`, and visited `#7532b8` to `#4b248f`. [S-L09-827] [S-L09-830] [S-L09-839] [S-L09-841]
 
 The live design-token page illustrates three levels of indirection and warns that component tokens can change with the component. Record those roles separately from the resolved palette. The package README still includes a link using the older `design-system.alpha.canada.ca` host; this entry uses the current official documentation and version-pinned package files for values. [S-L09-828] [S-L09-829]

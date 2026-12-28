@@ -150,9 +150,9 @@ Keep them short, specific and warm. Say what is good, then each needed change wi
 
 This skill describes the repo as it is, so update it in the same change when the repo moves:
 - a new place where code runs or agents read instructions (a new tool, hook, manifest, host folder): add it to the threat table and to `HIGH_RISK` in `scripts/scan_pr.py`;
-- GitHub Actions is turned on: replace "Empty CI is not a pass" with "CI must be green, and still run the local checks";
+- CI changes (`ci.yml` gains or drops a check, or a new workflow appears; Actions has run since December 2026): update the CI rule above and step 6. CI must be green, and the local checks still run;
 - a new project rule in AGENTS.md, CONTRIBUTING.md or SCHEMA.md: add a row to the rules table;
 - the scanner misses something real or flags something harmless: fix the pattern, and re-run it on a known-malicious sample and on the last few merged PRs;
 - a review teaches something general: add one line where it belongs, not a new section.
 
-`python3 tools/living_docs.py` flags some of these (for example CI starting to run).
+`python3 tools/living_docs.py` flags some of these (for example CI no longer running).
