@@ -4,7 +4,7 @@ seo_title: OpenDesigner for enterprise design-system teams: governance
 description: What OpenDesigner offers a design-system team: a decision log, locks, house and project standards, drift checks and DTCG tokens, and where it does not fit yet.
 section: Guides
 order: 2
-updated: 2026-11-07
+updated: 2027-01-01
 ---
 
 OpenDesigner gives a design-system team a written record and a set of checks: a decision log with reasons, locks, house and project standards, a check for hard-coded values in code, and DTCG 2025.10 tokens. Everything lives as files in your repository. It is early for teams: nobody has run a team pilot yet, and there is no hosted service and no SSO.
@@ -103,7 +103,7 @@ Questions, gaps and results from a pilot are the most useful thing you can send 
 - **No team pilots or watched user trials.** The usability tests so far were role-played by AI testers.
 - **CI is new.** The checks have run on GitHub Actions since December 2026. Version 0.3.2 came out on 14 December 2026; the first tagged release was 0.2.0, on 5 November. No test pass in each AI tool is recorded yet.
 - **One brand per system.** The interview can record that more brands will re-skin the system, but the engine doesn't build brand modes yet, so don't plan a multi-brand rollout on it today.
-- **A small component set on the overview.** It draws only buttons, a text field and a card. The optional [component library](/library/) has 104 finished components built on the tokens, including empty, loading and error states.
+- **A small component set on the overview.** It draws only buttons, a text field and a card. The optional [component library](/library/) has 129 finished components built on the tokens, including empty, loading and error states.
 - **No translations.**
 
 Try it on one product, read the decision log with your team, and [tell us](https://github.com/ckryptickunal/OpenDesigner/issues/new/choose) what is missing.

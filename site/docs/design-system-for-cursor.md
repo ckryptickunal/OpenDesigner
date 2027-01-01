@@ -4,7 +4,7 @@ seo_title: Give Cursor your design tokens so every screen matches
 description: Cursor needs three things to keep every screen consistent: design tokens, components built on them, and a rule that points at DESIGN.md. Here is each one.
 section: Guides
 order: 20
-updated: 2026-11-10
+updated: 2027-01-01
 ---
 
 To make every screen match, give Cursor three things:
@@ -37,7 +37,7 @@ your-app/
 
 ## Set it up
 
-**1. Copy the skills into your project.** Cursor loads skills from `.agents/skills/`. Run this inside your project. It copies in the nine skill folders and leaves nothing else behind:
+**1. Copy the skills into your project.** Cursor loads skills from `.agents/skills/`. Run this inside your project. It copies in the ten skill folders and leaves nothing else behind:
 
 ```
 git clone --depth 1 https://github.com/ckryptickunal/OpenDesigner .opendesigner-tmp

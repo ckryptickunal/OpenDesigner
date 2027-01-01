@@ -4,7 +4,7 @@ seo_title: AI design system generator: what it should and shouldn't do
 description: A good AI design system generator asks, recommends with reasons, checks accessibility and writes it all down. How OpenDesigner does each, and what it isn't.
 section: Guides
 order: 23
-updated: 2026-11-07
+updated: 2027-01-01
 ---
 
 A useful AI design system generator leaves you with rules you understand and files your code can use, not only a nice palette. A design system is the rules for how your app looks: colors, text sizes, spacing, corners and buttons.
@@ -32,6 +32,7 @@ OpenDesigner is a free, open-source one. It asks a few questions, recommends sou
 ## What OpenDesigner isn't
 
 - **A canvas tool.** It writes the rules, and your AI builds the screens with them. Figma variables are one of its exports.
+- **A screen generator like v0 or Magic Patterns.** Those are hosted tools that make screens or apps from a prompt. OpenDesigner is open source and makes the rules underneath: tokens, a `DESIGN.md` and the checks. If you want an open-source way to get a design system rather than a screen, that's the part it covers.
 - **A logo or illustration maker.** A separate skill finds open-licence illustrations and recolors them to your tokens.
 - **A hosted service.** There is no account. The engine runs on your computer, or in Claude's code sandbox in the Claude app.
 - **A replacement for designers or user testing.** It does the repetitive system work, not the judgment.
@@ -52,12 +53,12 @@ If your components expect their own variable names, you point those names at the
 
 ## Today, and not yet
 
-Today: nine skills, the engine, every export, and an overview page of your whole system.
+Today: ten skills, the engine, every export, and an overview page of your whole system.
 
 Not yet:
 
 - Clicking choices inside your AI tool ([planned in issue #20](https://github.com/ckryptickunal/OpenDesigner/issues/20)). Today choices are HTML pages, artifacts, text, or your tool's own question buttons.
-- More components on the overview page. It draws buttons, a text field and a card, and the [component library](/library/) has 82 you can add.
+- More components on the overview page. It draws buttons, a text field and a card, and the [component library](/library/) has 129 you can add.
 - React Native or Flutter exports.
 - Watched user trials. "About 3 minutes" for the first pass is a design target, not a measurement.
 

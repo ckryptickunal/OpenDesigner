@@ -6,6 +6,14 @@ All notable changes to OpenDesigner are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed
+- **The docs give the right counts** (2027-01-01). Install, the FAQ and other pages still said nine skills, or 82 or 104 library parts. There are ten skills and 129 parts. The install page now lists the Smart UI zip too, and the release check fails when a docs page gives an old count.
+
+### Added
+- **FAQ: a component library over MCP** (2027-01-01). A short answer on the library's MCP server: what your agent can do with it, and where it has and hasn't been tested. The generator guide now says how OpenDesigner differs from v0 and Magic Patterns, and llms.txt answers that question.
+
+- **FAQ: Style Dictionary and Tokens Studio** (2026-12-01). A short answer on how OpenDesigner fits with Style Dictionary and Tokens Studio, and two more questions in llms.txt: the DTCG format, and token tools compared.
+
 ## [0.3.2]: 2026-12-14
 
 ### Fixed
@@ -31,8 +39,6 @@ All notable changes to OpenDesigner are recorded here. The format follows [Keep 
 
 ### Added
 - **See every design value your code uses, as one tree** (2026-12-14). In a project that already has a front end, OpenDesigner now starts with `engine.py inventory`: a page that maps every colour, size, font, space, corner, shadow and duration the code uses, with where each one is and how many are left once look-alikes merge.
-
-- **FAQ: Style Dictionary and Tokens Studio** (2026-12-01). A short answer on how OpenDesigner fits with Style Dictionary and Tokens Studio, and two more questions in llms.txt: the DTCG format, and token tools compared.
 
 - **shadcn/ui export** (2026-11-26). `engine.py export --format shadcn` writes `build/shadcn/globals.css`, which points shadcn's variables (`--background`, `--primary`, `--ring`, sidebar, `--radius`) at your design system. Replace the blocks `shadcn init` wrote with one import, and shadcn components use your colours and radii in light and dark, with `data-theme` or `.dark`.
 

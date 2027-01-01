@@ -38,6 +38,11 @@ class Readme(unittest.TestCase):
         self.assertEqual(len(bad), 4)
         self.assertIn("0.4.0", bad[0])
 
+    def test_site_counts(self):
+        txt = "The [library](/library/) has 82 parts built only on tokens. All nine skills. Each of the other eight skills. Two skills do this. The [library](/library/) has 22 finished parts for them."
+        self.assertEqual(g.site_facts(txt, 82, 9), [])
+        self.assertEqual(len(g.site_facts(txt, 129, 10)), 3)
+
     def test_opening_words(self):
         self.assertEqual(g.readme_opening_words("A design system for Claude Code and Cursor, written as design tokens."), [])
         self.assertEqual(g.readme_opening_words('<img alt="design system Claude Code Cursor design tokens"> Hello'),

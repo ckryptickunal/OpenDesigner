@@ -4,7 +4,7 @@ seo_title: OpenDesigner FAQ: AI design systems, tokens, teams, privacy
 description: Plain answers about OpenDesigner: what it is, which AI tools it works with, privacy, accessibility, how it compares, team governance, and how early it is.
 section: Reference
 order: 5
-updated: 2026-12-01
+updated: 2027-01-01
 ---
 
 ### What is OpenDesigner?
@@ -27,7 +27,7 @@ It is packaged for Claude Code, the Claude app, ChatGPT (as a Project), and Code
 
 ### Is OpenDesigner a Claude skill?
 
-Yes. In Claude Code the plugin installs its nine skills, and in the Claude app you upload them as a skill zip; the same skill folders also work in Codex, Cursor and other agents that read skills. See [Install](/docs/install/).
+Yes. In Claude Code the plugin installs its ten skills, and in the Claude app you upload them as a skill zip; the same skill folders also work in Codex, Cursor and other agents that read skills. See [Install](/docs/install/).
 
 ### How do I install OpenDesigner?
 
@@ -135,6 +135,10 @@ UI UX Pro Max is an open-source (MIT) design knowledge base for your AI: it reco
 ### How does it compare with Style Dictionary and Tokens Studio?
 
 They do different jobs, so you can use them together. Style Dictionary turns token files into code for each platform, and Tokens Studio manages tokens inside Figma. OpenDesigner decides the values with you, checks contrast and target sizes, and writes them as DTCG tokens. Every build also writes a `variables.json` for Tokens Studio, and Style Dictionary can read the DTCG files, though we haven't tested either tool yet. See [For engineers](/docs/engineers/).
+
+### Is there an MCP server that gives my coding agent a component library?
+
+Yes. OpenDesigner has a free, read-only MCP server with 129 parts built on design tokens. Your agent can list them, get suggestions for a screen you describe, and fetch one to adapt to your own tokens. It runs on your computer, so you clone the repository first; there's no hosted copy yet. It has been tested in Claude Code, but not yet in Claude Desktop or Cursor. See [Use the component library](/docs/library-mcp/).
 
 ### Does it replace designers?
 

@@ -4,10 +4,10 @@ seo_title: A component library your AI agent can fetch or use over MCP
 description: Use the OpenDesigner component library from Claude Code or Cursor through a local MCP server, or fetch one part with curl. Every part uses your design tokens.
 section: Guides
 order: 9
-updated: 2026-11-13
+updated: 2027-01-01
 ---
 
-The [component library](/library/) has 82 parts built only on your design tokens. You can take one in three ways: copy a prompt from its page, fetch the file with one command, or let your AI browse the library through a small server on your computer. All three give you the same file.
+The [component library](/library/) has 129 parts built only on your design tokens. You can take one in three ways: copy a prompt from its page, fetch the file with one command, or let your AI browse the library through a small server on your computer. All three give you the same file.
 
 ## Take one file
 
