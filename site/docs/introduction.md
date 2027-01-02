@@ -4,7 +4,7 @@ seo_title: OpenDesigner docs: make a design system with your AI tool
 description: What OpenDesigner is, who it helps, and what it does not do. A free, open-source add-on that builds a design system with the AI tool you already use.
 section: Getting started
 order: 1
-updated: 2026-11-07
+updated: 2027-01-01
 ---
 
 OpenDesigner is a free, open-source (MIT) add-on that helps you make a design system with the AI tool you already use, such as Claude, ChatGPT, Codex or Cursor. A design system is the set of rules for how your app looks: colors, text sizes, spacing, corners, motion and parts like buttons. OpenDesigner asks a few plain questions, suggests an answer for each with a reason, checks the result, and saves the rules as files in your project.
@@ -44,7 +44,7 @@ To see the whole system drawn on one page, open [How OpenDesigner works](/tour/)
 - Your own AI tool and plan. Your chat goes to your AI provider, as with any prompt.
 - Python 3.10 or newer for the engine. In the Claude app, turn code execution on.
 
-## The nine skills
+## The skills
 
 A skill is a set of instructions your AI tool loads when a task needs it.
 
@@ -57,6 +57,7 @@ A skill is a set of instructions your AI tool loads when a task needs it.
 - **opendesigner-paint** paints original art in code, in your palette: hero films, loops and stills.
 - **opendesigner-preflight** checks anything visual before you share it, for the small mistakes that make it look cheap.
 - **opendesigner-search** helps your site get found by search engines and AI answers, and proposes page fixes.
+- **opendesigner-smart-ui** is optional: it lets your product's assistant answer with your own components instead of text.
 
 ## How early it is
 

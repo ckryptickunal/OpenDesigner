@@ -7,6 +7,7 @@ Checks the built website and the README, read-only and offline:
   3. the sitemap and the built pages match, both ways
   4. llms.txt and llms-full.txt exist, every docs page is in llms-full.txt, and the questions section is there
   5. README facts match the repo: the version, the number of library parts and the number of skills
+  6. the same counts in site/docs, site/figures and site/build.py
 Then it prints the steps that need a person: the answer-engine probe and its trend row, and the live checks.
 
   python3 tools/growth_check.py            check the existing build in site/dist
@@ -91,6 +92,22 @@ def readme_facts(readme, version, parts, skills):
     return bad
 
 
+def site_facts(text, parts, skills):
+    """Each library or skill count in the website's own words that disagrees with the repo. The pages said 82 parts and
+    nine skills long after both had grown (2027-01-01), because only the README was checked.
+    "has 22 finished parts for them" counts one aisle, not the library, so it is left alone."""
+    bad = []
+    for n in re.findall(r"\(/library/\) has (\d+)\b(?! finished parts for)|\b(\d+) parts built (?:only )?on", text):
+        n = n[0] or n[1]
+        if int(n) != parts:
+            bad.append(f"says {n} library parts; the library has {parts}")
+    for other, w in re.findall(r"\b(other )?(\w+) skill(?:s\b| folders\b)", text):
+        n = NUMBER_WORDS.get(w.lower(), int(w) if w.isdigit() else None)
+        if n is not None and n > 3 and n != (skills - 1 if other else skills):
+            bad.append(f"says '{other}{w} skills'; the repo has {skills}")
+    return bad
+
+
 def readme_opening_words(readme, words=("design system", "Claude Code", "Cursor", "design tokens")):
     """Category words missing from the README's first 2,000 characters of visible text: answer engines quote a repo's
     opening when they answer 'which open-source tool' questions (probe, 2026-11-13)."""
@@ -139,6 +156,10 @@ def run(dist, base, readme_path):
     skills = len([d for d in (ROOT / "skills").iterdir() if (d / "SKILL.md").exists()])
     bad = readme_facts(readme, version, parts, skills)
     print(f"5. README facts (version {version}, {parts} parts, {skills} skills): {'match' if not bad else str(len(bad)) + ' wrong'}")
+    fails += bad
+    files = sorted((ROOT / "site/docs").glob("*.md")) + sorted((ROOT / "site/figures").glob("*.html")) + [ROOT / "site/build.py"]
+    bad = [f"{f.relative_to(ROOT)} {b}" for f in files for b in site_facts(f.read_text(), parts, skills)]
+    print(f"6. library and skill counts on the website: {'match' if not bad else str(len(bad)) + ' wrong'}")
     fails += bad
     warns += [f"README opening never says '{w}'; engines quote a repo's first lines" for w in readme_opening_words(readme)]
     return fails, warns

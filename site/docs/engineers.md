@@ -4,7 +4,7 @@ seo_title: OpenDesigner for engineers: tokens, CSS, Tailwind v4, Swift
 description: The tokens and code exports OpenDesigner writes, how to wire them into web, iOS and Android apps, how review finds hard-coded values, and how agents use them.
 section: Guides
 order: 3
-updated: 2026-11-10
+updated: 2027-01-01
 ---
 
 OpenDesigner turns design decisions into files you import: DTCG 2025.10 tokens, CSS variables, a Tailwind v4 theme, Swift and Jetpack Compose files, and a DTCG resolver. `engine.py review` finds values typed straight into your code that skip the tokens. `DESIGN.md` and a short note in `AGENTS.md` tell coding agents to use the tokens too.
@@ -118,6 +118,6 @@ The engine is one Python file that needs Python 3.10 or newer. It uses only the 
 ## Not yet
 
 - No direct React Native or Flutter export.
-- The overview page draws only buttons, a text field and a card. The optional [component library](/library/) has 104 finished components built on the tokens, including empty, loading and error states.
+- The overview page draws only buttons, a text field and a card. The optional [component library](/library/) has 129 finished components built on the tokens, including empty, loading and error states.
 
 See [Engine commands](/docs/engine/) and [Export](/docs/export/) for more.

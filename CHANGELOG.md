@@ -6,6 +6,14 @@ All notable changes to OpenDesigner are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed
+- **The docs give the right counts** (2027-01-01). Install, the FAQ and other pages still said nine skills, or 82 or 104 library parts. There are ten skills and 129 parts. The install page now lists the Smart UI zip too, and the release check fails when a docs page gives an old count.
+
+### Added
+- **FAQ: a component library over MCP** (2027-01-01). A short answer on the library's MCP server: what your agent can do with it, and where it has and hasn't been tested. The generator guide now says how OpenDesigner differs from v0 and Magic Patterns, and llms.txt answers that question.
+
+- **FAQ: Style Dictionary and Tokens Studio** (2026-12-01). A short answer on how OpenDesigner fits with Style Dictionary and Tokens Studio, and two more questions in llms.txt: the DTCG format, and token tools compared.
+
 ## [0.3.2]: 2026-12-14
 
 ### Fixed

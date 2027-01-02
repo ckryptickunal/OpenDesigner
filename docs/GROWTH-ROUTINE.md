@@ -16,12 +16,13 @@ python3 site/build.py
 python3 tools/growth_check.py
 ```
 
-`growth_check.py` reads `site/dist` and the README, offline. It fails on:
+`growth_check.py` reads `site/dist`, the README and the website's sources, offline. It fails on:
 - any `search.py audit` error (it reports warnings as well);
 - robots.txt blocking a search or answer bot. Training bots (GPTBot, ClaudeBot, Google-Extended) are Kunal's choice, and today they are allowed;
 - a built page missing from the sitemap, or a sitemap address with no page;
 - llms.txt without its questions section, or a docs page missing from llms-full.txt;
-- a README fact that no longer matches the repo: the version, the number of library parts, the number of skills.
+- a README fact that no longer matches the repo: the version, the number of library parts, the number of skills;
+- a docs page, figure or `site/build.py` line that gives an old count of library parts or skills.
 
 It warns when the README's opening never names the category ("design system", "Claude Code", "Cursor", "design tokens"). Engines quote a repository's first lines when they answer "which open-source tool" questions. Its tests: `python3 tools/test_growth_check.py`.
 
@@ -112,3 +113,7 @@ A question that moves from "no" to "yes" after a page went live is the evidence 
 | 2026-11-13 | ChatGPT, logged out | 36 | 3 (B1, B2, B3: brand only) | 9 docs pages, all on B1 | GitHub repos and shadcn/ui | not asked yet | First run |
 | 2026-11-13 | Perplexity, logged out | 18 (B1 D1 D2 D3 D5 V1 V3 T1 T2 T5 G1 M1 M2 S1 A1 R2 C1 X2) | 2 (B1, D3 via the GitHub repo) | about 9, on B1 | GitHub repos and dev.to posts | not asked yet | First run. One search per question, the question word for word |
 | 2026-11-16 | none (site change, no probe run) | 0 | not measured | not measured | not measured | not asked yet | /smart-ui/ rebuilt for G1 to G3: title and H1 "Generative UI for your chatbot, in your own design system", and G1 to G3 in llms.txt, linked to /smart-ui/ and the Smart UI docs; FAQ answers for G1 and G3 on /docs/faq/. growth_check.py 0 failed before and after; search.py audit 0 errors, 0 warnings, 8 notes before and 9 after (the new one is the quickstart's HowTo markup). The next probe checks whether G1 to G3 move |
+| 2026-12-01 | ChatGPT, logged out | 36 | 3 (B1, B2, B3: brand only) | answer links: /, /docs/ (B1), / (B2), /, /docs/install/ (B3); the stream's full read list was not captured this run | shadcn/ui; GitHub skill repos for D3, D4, C1 | not asked yet | Same 3 of 36 as 2026-11-13. G1 to G3 still miss after the /smart-ui/ rebuild: ChatGPT didn't search for G1 or G3 and cited only an OpenAI sample for G2, so a page can't reach them yet. No search at all for D5, T1, T2, T5, G1, G3, S1 to S3, A1, R2 |
+| 2026-12-01 | Perplexity, logged out | 4 (B1 D1 D2 D3), then blocked | 1 (B1) | 8 docs pages on B1 (introduction, designers, quickstart, faq, how-it-works, files, home, docs) | Figma Make and Mowgli (D2); a fork of Open Design (D3) | not asked yet | B1 better: our pages now outnumber opendesigner.io and open-design.ai in its sources. D3 lost us: it named an Open Design fork, where last run it cited our GitHub repo. From the fifth question on, Perplexity answered logged-out visitors with "Sign up and repeat your request", so 14 of last run's 18 were not asked |
+| 2027-01-01 | ChatGPT, logged out | 36 | 3 (B1, B2, B3: brand only) | answer links: / and the GitHub repo (B1); /, /docs/introduction/, /docs/security/ (B2); / (B3); the stream's full read list was not captured | shadcn/ui and Figma; doop.design first for D3; GitHub skill repos for D4 and C1 | not asked yet | Same 3 of 36 as 2026-12-01. ChatGPT now searches for G1 and G3 (it didn't in December) and links CopilotKit, the Vercel AI SDK and OpenAI's docs, so a page can reach those answers now. T1 cites a page for the first time, layout.design's Cursor guide. No links at all for D5, T5, S2, S3, A1, A2. M1 to M3 missed for the third run: the FAQ now answers the MCP question, and the library page's old count of 82 parts is now 129 |
+| 2027-01-01 | Perplexity, logged out | 1 (B1), blocked | not measured | not measured | not measured | not asked yet | Blocked at the first question: "Sign up and repeat your request", then a sign-in window over the page. December allowed four. Nothing to compare until logged-out use comes back |

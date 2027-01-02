@@ -4,7 +4,7 @@ seo_title: A Claude Code skill for design tokens, CSS and Tailwind
 description: OpenDesigner is a free Claude Code skill that writes DTCG design tokens, CSS variables, a Tailwind v4 theme and a DESIGN.md Claude follows.
 section: Guides
 order: 21
-updated: 2026-11-07
+updated: 2027-01-01
 ---
 
 OpenDesigner is a free, open-source Claude Code skill for design systems. Install the plugin, which adds OpenDesigner's skills, and answer up to five questions. You get design tokens, CSS variables, a Tailwind v4 theme and a `DESIGN.md` that tells Claude how to use them. One line in `CLAUDE.md` makes every later session read it, and a review command checks that it did.
@@ -20,7 +20,7 @@ In Claude Code, add the repository as a plugin marketplace, then install the plu
 /plugin install opendesigner@opendesigner
 ```
 
-The plugin installs nine skills. Start a new session afterwards, because skills load when a session starts. The install from GitHub was tested on 2026-10-21, and the manifest passes `claude plugin validate .` with one warning, about the repository's own `CLAUDE.md`.
+The plugin installs ten skills. Start a new session afterwards, because skills load when a session starts. The install from GitHub was tested on 2026-10-21, and the manifest passes `claude plugin validate .` with one warning, about the repository's own `CLAUDE.md`.
 
 In the desktop app's Code tab, `/plugin` may not run, and the Claude app installs the same Claude skill from a zip. [Install](/docs/install/) has both.
 
@@ -99,7 +99,7 @@ Classes follow the token roles: `bg-action-primary`, `text-fg-primary`, `rounded
 ## Not yet
 
 - No direct React Native or Flutter export.
-- The overview page draws only buttons, a text field and a card. The optional [component library](/library/) has 104 finished components built on the tokens, including empty, loading and error states.
+- The overview page draws only buttons, a text field and a card. The optional [component library](/library/) has 129 finished components built on the tokens, including empty, loading and error states.
 - No watched user trials yet.
 
 ## Next

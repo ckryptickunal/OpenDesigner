@@ -4,7 +4,7 @@ seo_title: Write a DESIGN.md your AI coding agent follows
 description: How OpenDesigner writes a DESIGN.md your AI coding agent follows, records each design decision with its reason, and shows the whole system on one overview page.
 section: Concepts
 order: 4
-updated: 2026-11-13
+updated: 2027-01-01
 ---
 
 OpenDesigner writes down every decision with how it was set and why. From those it keeps `DESIGN.md`, your system in plain words for people and AI tools, and an overview page that shows the whole system and what is still missing.
@@ -93,4 +93,4 @@ The dial formulas are in `levers.json`, with the Decision Cards behind them. A c
 
 ## Known issues
 
-- The overview page draws only buttons, a text field and a card, and lists the rest by name (25 in a default system). The component sheet in `opendesigner/preview/` shows more parts in their states, and the [component library](/library/) has 82.
+- The overview page draws only buttons, a text field and a card, and lists the rest by name (25 in a default system). The component sheet in `opendesigner/preview/` shows more parts in their states, and the [component library](/library/) has 129.

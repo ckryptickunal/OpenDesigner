@@ -23,7 +23,7 @@ All five carry `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: 
 
 Resources: the gallery view, the Smart UI view, `od://library/catalog` (the whole `library.json`) and `od://smart-ui/catalog` (the project's Smart UI catalog).
 
-Each result has `structuredContent` and a plain-text summary written for the model. The spec says a tool with structured content SHOULD also send the same JSON as text; this server sends the summary instead (and `get_component` puts the full entry in its text), because 82 rows of JSON would cost the model far more than the summary. Hosts that read `structuredContent` get all of it.
+Each result has `structuredContent` and a plain-text summary written for the model. The spec says a tool with structured content SHOULD also send the same JSON as text; this server sends the summary instead (and `get_component` puts the full entry in its text), because 129 rows of JSON would cost the model far more than the summary. Hosts that read `structuredContent` get all of it.
 
 ## How a pick comes back
 Inline in a chat the view is a short card with one button, **Open the gallery** (Claude's inline cards allow at most two actions and no filters); the full gallery opens in fullscreen. The gallery's **Use this** sends one line to the chat with `ui/message`: `OD:add library.<id>`. That is the channel DC-L18-07 recommends (a visible chat line); the line itself has no `=<value>`, like `OD:lock <path>`, and is listed in `skills/opendesigner/references/rules.md` section 9. The agent confirms with the person, then runs `library.py add <id>`. A host that refuses `ui/message` gets the line on screen to copy, so there is always a text path.

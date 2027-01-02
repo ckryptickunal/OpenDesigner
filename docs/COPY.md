@@ -11,7 +11,7 @@ So disguise doesn't work. What works is copy only we could have written: a fact 
 - **One person, building in public.** Kunal is the only maintainer. Posts in his name say "I". The product and the site may say "OpenDesigner" or "we" only where no team is implied. Never imply users, a team or traction that FACTS.md doesn't show.
 - **Outcome first, mechanism second.** "Make everything you build look like it belongs together" comes before tokens, skills or DESIGN.md (`_coordination/OWNER-FEEDBACK.md`, website review, item 7).
 - **Plain and short.** Everyday words a school student follows. Say the plain meaning before any term.
-- **Specific.** Numbers, names of files, counts from the repo, dates. "82 components" beats "a rich library".
+- **Specific.** Numbers, names of files, counts from the repo, dates. "129 components" beats "a rich library".
 - **Honest about stage.** Shipped and planned are said apart. "No users yet" is a line we are allowed to use, and it lands better than a vague claim.
 - **Kunal's own words stay his.** When he gives a phrase ("Crazy af", "it has no rules"), keep it. Don't smooth it into something tidier. For posts in his name, hand him a draft to rewrite, never a finished post.
 

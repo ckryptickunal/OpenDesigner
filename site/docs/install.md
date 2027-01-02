@@ -4,7 +4,7 @@ seo_title: Install OpenDesigner in Claude, ChatGPT, Codex or Cursor
 description: Add OpenDesigner to Claude Code, the Claude app, ChatGPT, Codex or Cursor, or run its engine with no AI. How to update or remove it, and what is tested so far.
 section: Getting started
 order: 2
-updated: 2026-11-10
+updated: 2027-01-01
 ---
 
 Add OpenDesigner to the AI tool you already use, open your project and say: **"Create a design system for this project."** It's free and open source (MIT), with no account to create.
@@ -25,7 +25,7 @@ claude plugin marketplace add ckryptickunal/OpenDesigner
 claude plugin install opendesigner@opendesigner
 ```
 
-Then start a new session, because skills load when a session starts. You get all nine skills ([what each one does](/docs/introduction/#the-nine-skills)).
+Then start a new session, because skills load when a session starts. You get all ten skills ([what each one does](/docs/introduction/#the-skills)).
 
 The plugin also has one start-of-session hook. In a project with a design system (`opendesigner/state.json`), it tells Claude where the work stands each time a session starts, resumes or gets compacted, so the rules aren't lost in a long chat. It adds a short check-in: what changed since the last one, what is still open, and the next step. In a project with UI code but no design system, it leaves Claude one note, once per project and at most once a week, so Claude can offer a sketch if you ask for UI work. It never writes in your project and sends nothing anywhere. It stays silent everywhere else. `engine.py checkin --offers off` turns the note off.
 
@@ -36,7 +36,7 @@ You don't need a terminal.
 1. Download [opendesigner.zip](https://opendesigner.dev/.well-known/agent-skills/opendesigner.zip).
 2. In Claude, open **Customize > Skills**, press **+**, then **Create skill**, then **Upload a skill**, and choose the zip. Code execution must be on (**Settings > Capabilities**).
 
-That zip builds a design system. Each of the other eight skills is its own zip, so upload only the ones you need:
+That zip builds a design system. Each of the other nine skills is its own zip, so upload only the ones you need:
 
 | To | Also upload |
 |---|---|
@@ -48,6 +48,7 @@ That zip builds a design system. Each of the other eight skills is its own zip, 
 | Paint original art in your palette | [opendesigner-paint.zip](https://opendesigner.dev/.well-known/agent-skills/opendesigner-paint.zip) |
 | Check a page, deck or video before you share it | [opendesigner-preflight.zip](https://opendesigner.dev/.well-known/agent-skills/opendesigner-preflight.zip) |
 | Get a site found by search engines and AI answers | [opendesigner-search.zip](https://opendesigner.dev/.well-known/agent-skills/opendesigner-search.zip) |
+| Let your product's assistant answer with your own components | [opendesigner-smart-ui.zip](https://opendesigner.dev/.well-known/agent-skills/opendesigner-smart-ui.zip) |
 
 The audit also measures your running app in a browser. Where your AI can't drive one, the review says what it could not check.
 
@@ -173,7 +174,7 @@ Then take it out of your AI tool:
 :::dev
 - `engine.py guard remove` turns off the check before each commit. It removes only the pre-commit hook OpenDesigner wrote.
 - The marker lines in `AGENTS.md` are `<!-- opendesigner:start -->` and `<!-- opendesigner:end -->`.
-- `rm -rf .agents/skills/opendesigner*` deletes the nine skill folders and leaves your other skills alone.
+- `rm -rf .agents/skills/opendesigner*` deletes the ten skill folders and leaves your other skills alone.
 - `claude plugin marketplace remove opendesigner` also removes the marketplace entry from Claude Code.
 :::
 
