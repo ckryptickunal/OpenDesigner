@@ -3,39 +3,40 @@
   "anthropics/claude-code#71523": "closed",
   "npm:@cloudscape-design/design-tokens": {
     "deprecated": false,
-    "latest": "3.0.117"
+    "latest": "3.0.121"
   },
   "npm:@duetds/tokens": {
     "deprecated": false,
-    "latest": "5.1.7"
+    "latest": "5.1.13"
   },
   "npm:@elastic/eui-theme-borealis": {
     "deprecated": false,
-    "latest": "8.1.0"
+    "latest": "8.5.0"
   },
   "npm:@gcds-core/tokens": {
     "deprecated": false,
-    "latest": "1.6.0"
+    "latest": "1.8.0"
   },
   "npm:@nypl/design-system-react-components": {
     "deprecated": false,
-    "latest": "4.5.4-rc2"
+    "latest": "4.6.3"
   },
   "npm:@porsche-design-system/components-js": {
     "deprecated": false,
-    "latest": "4.10.1"
+    "latest": "4.12.0"
   },
   "npm:@workday/canvas-tokens-web": {
     "deprecated": false,
-    "latest": "4.5.1"
+    "latest": "5.2.1"
   },
   "penpot/penpot#9305": "open",
   "penpot/penpot#9307": "open",
-  "repo.ci_has_runs": false,
+  "repo.ci_has_runs": true,
   "repo.open_prs": [
-    52
+    158,
+    173
   ],
-  "repo.stars": 72,
+  "repo.stars": 255,
   "tailwindlabs/tailwindcss#19570": "open",
   "tokens-studio/figma-plugin#3775": "open",
   "tokens-studio/figma-plugin#3778": "open"

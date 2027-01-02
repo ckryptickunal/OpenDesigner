@@ -29,6 +29,8 @@ _Lane L09 teardown. Checked on 2026-09-25. This snapshot is explicitly for the p
 
 ## Version notes and disagreements
 
+**2026-12-28:** 4.7.0, the version this page records, is no longer npm's latest. That is 4.12.0, published 2026-12-14 and not deprecated (`https://registry.npmjs.org/@porsche-design-system/components-js`). The values here were not re-checked against it.
+
 The v4 SCSS migration guide says the old large radius was 12px and the new `radius-lg` is 8px, with additional sizes above it. Thus the word "large" is insufficient evidence for a radius value without a version and token name. The published 4.7.0 radius exports agree with the v4 table. [S-L09-824] [S-L09-826]
 
 The documentation landing page displayed an earlier-release banner even though the npm `latest` metadata resolved to 4.7.0 in this check. This entry uses that explicit version rather than inferring the existence or values of a newer major from the banner. [S-L09-817] [S-L09-819]

@@ -27,6 +27,8 @@ _Lane L09 teardown. Checked on 2026-09-25. This snapshot describes Canvas Tokens
 
 ## Version notes and disagreements
 
+**2026-12-28:** 4.5.0, the version this page records, is no longer npm's latest. That is 5.2.1, published 2026-12-15 and not deprecated (`https://registry.npmjs.org/@workday/canvas-tokens-web`). This is a new major version, so names and values may differ from this page. The values here were not re-checked against it.
+
 The source JSON retains `deprecatedValues.v3` names. The 4.5.0 archive still ships compatibility variables, so finding `shape.x2` in CSS does not mean it is the new `shape.md` naming scheme. For example, published `shape.x2` computes from the legacy base unit; `shape.md` references `base.size.100`. The values and names should be recorded together. This teardown checked the published archive as well as the pinned source files. [S-L09-770] [S-L09-773]
 
 ## Builder takeaways

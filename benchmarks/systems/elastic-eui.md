@@ -28,6 +28,8 @@ _Lane L09 teardown. Checked on 2026-09-25. Numeric theme snapshot: published `@e
 
 ## Version notes and disagreements
 
+**2026-12-28:** 8.1.0, the version this page records, is no longer npm's latest. That is 8.5.0, published 2026-12-15 and not deprecated (`https://registry.npmjs.org/@elastic/eui-theme-borealis`). The values here were not re-checked against it.
+
 The border docs sample `#E3E8F2` matches Borealis 8.1.0's published light `euiBorderColor` (`#E3E8F2`); it is not the same token as `euiColorLightShade` (`#CAD3E2`). The one real mismatch is in prose: the docs say the default border uses `colors.lightShade`, while the pinned TypeScript source uses `colors.borderBaseSubdued`. Record token names with values rather than matching by color. Its radius row uses the published theme and source, including control/panel/frame roles absent from the docs' short small/medium table. [S-L09-779] [S-L09-781] [S-L09-837]
 
 ## Builder takeaways

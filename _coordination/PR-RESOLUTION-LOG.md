@@ -565,3 +565,27 @@ Updated onto today's `main` by a session, as a fast-forward each time.
 - **CI:** the GitHub Actions check stayed pending on #176 and #177 (Actions is off on the account); the local runs above stand in for it.
 - **Open:** #176's two capture fixes (border alpha, button position) are proven on fixtures only, until a site is captured again. The 70% ground share, the 5% colourfulness cut and the inventory's 0.03 colour distance are estimates, marked inferred. The Colorfulness note in `synthesis/` still gives the old split.
 - **Deploy:** the deploys had failed since 2026-12-13 because the Playwright browsers were missing; reinstalled with the owner's yes. 856678f went live on opendesigner.dev at 15:02 IST.
+
+## Review: PRs 158 and 173, the two open pull requests (2026-12-28)
+
+Reviewed by the weekly living-documents task. Nothing was merged, pushed or commented on.
+
+| PR | What | Reviewed head | Verdict |
+|---|---|---|---|
+| #158 | Spanish README and FAQ in `docs/i18n/es/` (issue 21), by `jay23606` | `9e3501eb` | **changes requested** |
+| #173 | December growth routine: an FAQ answer, two `llms.txt` questions, two trend rows, a note in `probe.md`, by the growth task | `b719a12b` | **merge**, after the page checks below |
+
+- **Security:** `scan_pr.py` gave 0 BLOCK on both, 0 REVIEW on #158 and 3 on #173. Those three are the two generated copies of `probe.md` (`sync_skills.py --check` passes) and two added question lines in `site/build.py`, which are plain text and page links. No hidden characters and no text aimed at reviewers or agents. The `jay23606` account dates from 2013 and has one pull request here.
+- **#158, relevance:** it answers issue 21, which the maintainer assigned to this contributor. It says that it was prepared with OpenAI Codex.
+- **#158, what must change:**
+  1. No second native Spanish speaker has reviewed it. Issue 21 and the maintainer's comment there require one, and the pull request says so itself.
+  2. It translates `site/docs/faq.md`, the website's FAQ. The issue asks for `docs/FAQ.md`, a different file. The website's own markup (`:::dev` and `{{figure:files-tree}}`) came along and shows as raw text on GitHub.
+  3. It is behind the English. The status section says version 0.3.1 and "No hay ejecuciones de CI" (no CI runs); today it is 0.3.2 and CI runs on every push. The `npx skills add` install and the "same as Open Design?" answer are missing.
+  4. The changelog line says a second speaker "should review them before merge". That is a note to reviewers, not something for readers.
+  5. For the native reviewer: "el progreso de una aplicación" probably mistranslates "an application's progress" (next to a fine, that reads as a request, "solicitud"), and "multimarcas" should probably be "multimarca".
+- **#158, CI:** the run is waiting for approval ("action_required", 2026-12-06). The diff is three Markdown files, so approving it is safe. The failed Vercel check is only the fork's missing deploy permission.
+- **#173, relevance:** it is the monthly output of `docs/GROWTH-ROUTINE.md`. The FAQ answer matches `site/docs/engineers.md` and `site/docs/export.md`, including that neither token tool has been tested. The four pages the new `llms.txt` questions link to exist. The probe results are the growth task's own notes and were not repeated.
+- **#173, CI:** it was opened before Actions came back, so CI has never run on it. Update the branch from `main` to start a run, and wait for green.
+- **Tested** on a merge of both into `1f9815be`, which had no conflicts: every test file in `skills/*/scripts/` and `tools/` passed (`test_engine.py` 290 tests, the live browser probe 48), and so did `server/mcp/test_server.py`, `design_evals.py` (180 of 180 required), `build_examples.py --check`, `library.py check`, `check_links.py`, `changelog_check.py`, `check_glossary.py --check`, `jev_nav.py check`, the `wiki.py` checks and the data, sync and dist checks.
+- **Not run:** the website build and `site/post_change_audit.py`. The build needs local images that are not in git, so it stopped in a fresh worktree before reaching these changes. #173 also lists its header, layout and browser checks as not run. Run them before merging #173, because a merge deploys the site. The agent evals were not run either.
+- **Also seen:** the website docs say nine skills in five places (`faq.md`, `install.md`, `introduction.md`, `ai-design-system-generator.md`, `design-tokens-for-claude-code.md`), while `skills/` and the README have ten. Not changed here.

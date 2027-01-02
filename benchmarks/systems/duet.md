@@ -30,6 +30,8 @@ _Lane L09 teardown. Checked on 2026-09-25 against public documentation and `@due
 
 ## Version notes and coverage differences
 
+**2026-12-28:** 5.1.5, the version this page records, is no longer npm's latest. That is 5.1.13, published 2026-12-14 and not deprecated (`https://registry.npmjs.org/@duetds/tokens`). The values here were not re-checked against it.
+
 The published token JSON also contains `space_xxxxx_large = 94px`, while the spacing guide's table stops at 72px. Record 94px as an additional shipped token, not as a documented preferred spacing step. The table above uses the documented scale. [S-L09-811] [S-L09-813]
 
 Public documentation and npm availability do not make the full Duet package open source. The license and About page restrict its intended use. For OpenDesigner, the transferable evidence is the relationship between decisions, not permission to distribute Duet code or identity. [S-L09-809] [S-L09-807] [inferred]

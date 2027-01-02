@@ -28,6 +28,8 @@ _Lane L09 teardown. Checked on 2026-09-25. Token values are from `@cloudscape-de
 
 ## Version notes and interpretation
 
+**2026-12-28:** 3.0.113, the version this page records, is no longer npm's latest. That is 3.0.121, published 2026-12-17 and not deprecated (`https://registry.npmjs.org/@cloudscape-design/design-tokens`). The values here were not re-checked against it.
+
 The spacing guidelines call this a 4px grid and also list a 2px token. Treat the documented scale as the authority rather than generating only multiples of four. Likewise, do not infer compact-mode values by multiplying every space by one constant: static spacing remains fixed, while scaled spacing changes by role. [S-L09-801] [S-L09-799]
 
 The design-token documentation explains how to consume the tokens. A numeric benchmark should record resolved values and the package version; copying generated CSS variable identifiers into an unrelated system would couple it to implementation details. [S-L09-804] [inferred]
